@@ -1,4 +1,3 @@
-import { Metrics } from "./Metrics";
 import { Guide } from "./Guide";
 import { track } from "./analytics";
 import { t } from "./i18n";
@@ -104,7 +103,6 @@ export const appComposition = composeToolcraftApp(appSchema, {
               </Button>
             ))}
           </div>
-          <Metrics />
           <Guide />
         </div>
       ),

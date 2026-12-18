@@ -5,7 +5,7 @@ Use Node.js 22.19 or newer. Run `npm ci` at the repository root. The editor runs
 ## Publish on Cloudflare
 
 1. Set the HTTPS origin in [deployment.json](../src/app/deployment.json). Set the Worker name and custom domain in [wrangler.jsonc](../wrangler.jsonc) to your own values.
-2. To enable the optional GA4 prompt, copy [.env.example](../.env.example) to `.env.production.local` and set the public measurement ID. Leave it empty for a build without analytics. Never put secrets in Vite environment variables.
+2. To enable the GA4 tracking, copy [.env.example](../.env.example) to `.env.production.local` and set the public measurement ID. Leave it empty for a build without analytics. Never put secrets in Vite environment variables.
 3. Sign in with `npx wrangler login` and run `npm run deploy`. The build writes both the static assets and the HTML template used by the Worker.
 4. Check `/robots.txt` and submit `/sitemap.xml` to your Search Console property.
 
@@ -19,7 +19,7 @@ Open tabs check for updates on reconnect, when returning to the foreground and e
 
 ## Usage metrics
 
-Only the configured production origin can load Google Analytics, after explicit opt-in. The language menu also lets visitors withdraw. The app records a page view, selected presets, sample or device source, first use of each brush and comparison mode, randomization, completed export renders and supported installation events. A completed render does not confirm a file was saved. See [analytics.ts](../src/app/analytics.ts) for the event schema.
+Google Analytics runs by default only on the configured production origin. Visitors can disable it in the language menu. Existing opt-outs are respected. The app records a page view, selected presets, sample or device source, first use of each brush and comparison mode, randomization, completed export renders and supported installation events. A completed render does not confirm a file was saved. See [analytics.ts](../src/app/analytics.ts) for the event schema.
 
 ## Checks
 

@@ -4,12 +4,12 @@ import { available, consent, decide, subscribe } from "./analytics";
 import { t } from "./i18n";
 import css from "./Metrics.module.css";
 
-export function Metrics({ settings = false }: { settings?: boolean }) {
+export function Metrics() {
   const choice = useSyncExternalStore(subscribe, consent);
-  if (!available || (!settings && choice !== "ask")) return null;
+  if (!available) return null;
   return (
     <aside className={css.note} aria-label={t("使用统计")}>
-      <p>{t("允许 Google Analytics 使用 Cookie 统计访问和工具使用情况？照片和文件名留在本机。")}</p>
+      <p>{t("使用统计")}</p>
       <div>
         <Button
           variant="secondary"
@@ -17,7 +17,7 @@ export function Metrics({ settings = false }: { settings?: boolean }) {
           aria-pressed={choice === "no"}
           onClick={() => decide("no")}
         >
-          {t("拒绝")}
+          {t("停用统计")}
         </Button>
         <Button
           variant="secondary"
@@ -25,7 +25,7 @@ export function Metrics({ settings = false }: { settings?: boolean }) {
           aria-pressed={choice === "yes"}
           onClick={() => decide("yes")}
         >
-          {t("允许")}
+          {t("启用统计")}
         </Button>
       </div>
     </aside>

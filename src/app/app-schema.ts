@@ -49,7 +49,7 @@ export const appSchema = defineToolcraft({
       upload: true,
       renderScale: true,
       infinityBackgroundPolicy: "optional",
-      size: { width: 1800, height: 1350, unit: "px" },
+      size: { width: 1350, height: 1800, unit: "px" },
       sizing: { mode: "editable-output" },
     },
     settingsTransfer: true,
@@ -66,7 +66,7 @@ export const appSchema = defineToolcraft({
                 type: "segmented",
                 target: "preview.mode",
                 label: t("预览模式"),
-                defaultValue: "texture",
+                defaultValue: "split",
                 applicability: always,
                 options: [
                   { label: t("纯纹理"), value: "texture" },
@@ -79,7 +79,7 @@ export const appSchema = defineToolcraft({
                 type: sources,
                 target: "art.source",
                 label: t("示例底图"),
-                defaultValue: "strawberries",
+                defaultValue: "magazine",
                 applicability: always,
                 keyframeable: false,
               },
@@ -238,6 +238,10 @@ export const appSchema = defineToolcraft({
             description: t("拖入自己的图片可预览薄膜覆盖效果。"),
             controls: {
               brightness: dial("brightness", "示例提亮", -25, 35, "%", {
+                mode: "conditional",
+                all: [{ target: "art.source", notEquals: "upload" }],
+              }),
+              contrast: dial("contrast", "示例对比度", -30, 30, "%", {
                 mode: "conditional",
                 all: [{ target: "art.source", notEquals: "upload" }],
               }),

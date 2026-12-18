@@ -5,7 +5,7 @@ out vec4 color;
 
 uniform sampler2D uArt, uNoise;
 uniform float uSplit, uFilter, uSeal, uContact;
-uniform vec2 uGrade;
+uniform vec3 uGrade;
 uniform vec2 uResolution, uShape, uOrigin, uTile, uSeed, uImageScale, uFlip;
 uniform int uMode, uPreset, uPullCount;
 uniform bool uHasArt, uLayer;
@@ -466,6 +466,8 @@ vec4 imageAt(vec2 p, vec2 inset, vec2 bend, float foot) {
   // white intact. User imports get a neutral grade.
   vec3 rgb = a.rgb / max(a.a,.0001);
   rgb += uGrade.x * 2.05 * rgb * (1.-rgb);
+  // A smooth S-curve adds midtone contrast without clipping the endpoints.
+  rgb += uGrade.z * 4. * (rgb-.5) * rgb * (1.-rgb);
   float gray = dot(rgb,vec3(.2126,.7152,.0722));
   a.rgb = clamp(mix(vec3(gray),rgb,1.+uGrade.y),0.,1.) * a.a;
   return a*inside;
@@ -515,7 +517,10 @@ void main() {
     inset.y += 1.8*edge;
     p.y -= 1.8*edge;
   }
-  if (uMode == 2 || uAmount == 0.) {
+  // Skip wrap shading on the original half. Keep the divider's entire
+  // 2x2 derivative quad active so the last wrapped pixel stays filtered.
+  float quadLeft = uOrigin.x + 2.*floor(gl_FragCoord.x*.5);
+  if (uMode == 2 || uAmount == 0. || (!uLayer && quadLeft >= uSplit*uResolution.x)) {
     color = uLayer ? vec4(0.) : imageAt(p,inset,vec2(0.),foot);
     return;
   }

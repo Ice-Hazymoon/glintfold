@@ -58,7 +58,7 @@ export function Quick({
             </a>
           ))}
           <UpdateNotice settings />
-          <Metrics settings />
+          <Metrics />
           {install && (
             <Button
               onClick={() => {

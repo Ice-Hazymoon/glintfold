@@ -48,13 +48,14 @@ export const samples = [
 ] as const;
 
 export const defaults = {
-  preset: "flow",
+  preset: "stretch",
   seed: 217,
-  intensity: 78,
+  intensity: 65,
   density: 50,
   tension: 55,
   angle: 0,
-  brightness: 9,
+  brightness: 19,
+  contrast: 15,
   saturation: 5,
   contact: 40,
   seal: 55,

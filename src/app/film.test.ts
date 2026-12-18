@@ -31,11 +31,19 @@ describe("Procedural material", () => {
     });
   });
 
-  it("starts without a photo and only resolves a sample in a photo mode", () => {
+  it("starts in magazine comparison and skips sample loading in texture mode", () => {
     const state = createToolcraftState(appSchema);
     expect(state.mediaAssets).toHaveLength(0);
-    expect(state.values["preview.mode"]).toBe("texture");
-    expect(getArt(state.values, state.mediaAssets)).toBeNull();
+    expect(state.values).toMatchObject({
+      "preview.mode": "split",
+      "preview.split": 50,
+      "film.preset": "stretch",
+      "film.intensity": 65,
+      "film.brightness": 19,
+      "film.contrast": 15,
+    });
+    expect(getArt(state.values, state.mediaAssets)?.url).toBe("/samples/magazine.webp");
+    expect(getArt({ ...state.values, "preview.mode": "texture" }, [])).toBeNull();
     const sample = getArt({ ...state.values, "preview.mode": "split", "art.source": "seafood" }, []);
     expect(sample?.url).toBe("/samples/seafood.webp");
     expect(

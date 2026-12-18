@@ -244,10 +244,11 @@ export function makeRenderer(canvas: HTMLCanvasElement) {
     gl.uniform1f(u("Edge"), edge);
     gl.uniform1f(u("Seal"), param("seal") / 100);
     gl.uniform1f(u("Contact"), param("contact") / 100);
-    gl.uniform2f(
+    gl.uniform3f(
       u("Grade"),
       art?.url ? param("brightness") / 100 : 0,
       art?.url ? param("saturation") / 100 : 0,
+      art?.url ? param("contrast") / 100 : 0,
     );
     const tint = parseInt(String(values["film.tint"] ?? defaults.tint).slice(1), 16);
     gl.uniform3f(u("Tint"), (tint >> 16) / 255, ((tint >> 8) & 255) / 255, (tint & 255) / 255);

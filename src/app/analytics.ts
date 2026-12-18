@@ -10,7 +10,7 @@ const production =
   location.origin === origin &&
   /^G-[0-9A-Z]+$/.test(id);
 
-type Choice = "yes" | "no" | "ask";
+type Choice = "yes" | "no";
 type Action =
   | ["film_preset", "sleeve" | "stretch" | "crinkle" | "flow" | "twist" | "zip"]
   | ["film_source", "sample" | "device"]
@@ -27,7 +27,7 @@ function preference(): Choice {
   if (!production) return "no";
   try {
     return (
-      (document.cookie.match(/(?:^|;\s*)__Host-gf_metrics=(yes|no)(?:;|$)/)?.[1] as Choice) || "ask"
+      (document.cookie.match(/(?:^|;\s*)__Host-gf_metrics=(yes|no)(?:;|$)/)?.[1] as Choice) || "yes"
     );
   } catch {
     return "no";
