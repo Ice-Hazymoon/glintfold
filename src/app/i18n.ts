@@ -1,6 +1,15 @@
 export const languages = { zh: "简体中文", en: "English", ja: "日本語", es: "Español" };
 export type Lang = keyof typeof languages;
 
+export function rememberLanguage(code: string) {
+  if (!Object.hasOwn(languages, code)) return;
+  try {
+    document.cookie = "film_lang=" + code + "; Path=/; Max-Age=31536000; SameSite=Lax";
+  } catch {
+    /* The explicit language route works without cookies. */
+  }
+}
+
 export function detectLanguage() {
   if (typeof window === "undefined") return "en";
   let saved: string | undefined;

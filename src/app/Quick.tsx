@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowDownToLine, Check, Eye, Globe2, Hand, MousePointer2, ScanLine } from "lucide-react";
 import { Button, Popover, PopoverContent, PopoverTrigger } from "@/toolcraft/ui";
-import { lang, languages, t } from "./i18n";
+import { lang, languages, rememberLanguage, t } from "./i18n";
 import site from "./site.json";
 import css from "./Quick.module.css";
 
@@ -50,13 +50,7 @@ export function Quick({
               lang={code}
               href={"/" + code + "/"}
               hrefLang={code}
-              onClick={() => {
-                try {
-                  document.cookie = "film_lang=" + code + "; Path=/; Max-Age=31536000; SameSite=Lax";
-                } catch {
-                  /* The link also carries the language. */
-                }
-              }}
+              onClick={() => rememberLanguage(code)}
               aria-current={lang === code ? "true" : undefined}
             >
               {name}

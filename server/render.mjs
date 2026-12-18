@@ -38,11 +38,23 @@ export function renderPage(template, lang, base = origin) {
       return '<link rel="alternate" hreflang="' + code + '" href="' + base + path + '" />';
     })
     .join("\n    ");
-  const data = {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
+  const website = {
+    "@type": "WebSite",
+    "@id": base + "/#website",
     name: "Glintfold",
-    applicationCategory: "DesignApplication",
+    url: base + "/",
+    inLanguage: Object.values(site).map((item) => item.language),
+  };
+  const application = {
+    "@type": "WebApplication",
+    "@id": url + "#app",
+    name: "Glintfold",
+    isPartOf: { "@id": website["@id"] },
+    applicationCategory: "MultimediaApplication",
+    applicationSubCategory: meta.heading,
+    isAccessibleForFree: true,
+    screenshot: base + "/editor.jpg",
+    featureList: meta.steps,
     operatingSystem: "Any",
     browserRequirements: "WebGL 2",
     description: meta.description,
@@ -51,11 +63,16 @@ export function renderPage(template, lang, base = origin) {
     image,
     offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
   };
+  const data = { "@context": "https://schema.org", "@graph": [website, application] };
   const metadata = [
     '<link rel="canonical" href="' + url + '" />',
     alternate,
     '<meta property="og:locale" content="' + meta.region + '" />',
+    ...Object.values(site)
+      .filter((other) => other !== meta)
+      .map((other) => '<meta property="og:locale:alternate" content="' + other.region + '" />'),
     '<meta property="og:url" content="' + url + '" />',
+    '<meta name="twitter:image:alt" content="' + escape(meta.imageAlt) + '" />',
     ...["title", "description"].flatMap((key) => [
       '<meta property="og:' + key + '" content="' + escape(meta[key]) + '" />',
       '<meta name="twitter:' + key + '" content="' + escape(meta[key]) + '" />',
@@ -81,6 +98,10 @@ export function renderPage(template, lang, base = origin) {
     })
     .join(" ");
   return template
+    .replace(
+      'property="og:image:alt" content="Glintfold"',
+      'property="og:image:alt" content="' + escape(meta.imageAlt) + '"',
+    )
     .replace('lang="en"', 'lang="' + meta.language + '"')
     .replace(/<title>.*?<\/title>/, "<title>" + escape(meta.title) + "</title>")
     .replace(
@@ -94,6 +115,23 @@ export function renderPage(template, lang, base = origin) {
     .replace(
       /(<ol[^>]*>)[\s\S]*?<\/ol>/,
       "$1" + meta.steps.map((step) => "<li>" + escape(step) + "</li>").join("") + "</ol>",
+    )
+    .replace(
+      /(<section data-guide[^>]*>).*?<\/section>/,
+      '$1<h2 class="font-medium">' +
+        escape(meta.guide) +
+        "</h2>" +
+        meta.faq
+          .map(
+            ([q, a]) =>
+              '<details><summary class="cursor-pointer">' +
+              escape(q) +
+              '</summary><p class="py-2">' +
+              escape(a) +
+              "</p></details>",
+          )
+          .join("") +
+        "</section>",
     )
     .replace(/(<nav[^>]*>).*?<\/nav>/, "$1" + links + "</nav>")
     .replace(/<noscript>.*?<\/noscript>/, "<noscript>" + escape(meta.noscript) + "</noscript>");

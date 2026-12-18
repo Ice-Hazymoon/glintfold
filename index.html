@@ -12,12 +12,14 @@
     <meta name="robots" content="index,follow,max-image-preview:large" />
     <link rel="apple-touch-icon" href="/icons/icon-180.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <title>Glintfold — Plastic Wrap &amp; Texture Generator</title>
     <meta name="description" content="Create plastic wrap effects in your browser and export transparent PNG overlays." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glintfold" />
     <meta property="og:image" content="/glintfold.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Glintfold" />
@@ -26,11 +28,12 @@
   </head>
   <body>
     <div id="root">
-      <main class="mx-auto flex h-full max-w-xl flex-col justify-center gap-5 overflow-auto px-6 py-8">
+      <main class="mx-auto flex h-full max-w-xl flex-col justify-center-safe gap-5 overflow-auto px-6 py-8">
         <strong class="flex items-center gap-3 text-2xl"><img src="/icons/icon-180.png" width="44" height="44" alt="" />Glintfold</strong>
         <h1 class="text-lg font-medium">Plastic wrap texture generator</h1>
         <p data-summary="intro" class="text-sm text-neutral-300">Design plastic wrap and export transparent overlays.</p>
         <ol class="list-decimal space-y-2 pl-5 text-sm text-neutral-400"></ol>
+        <section data-guide="help" class="space-y-2 text-sm text-neutral-300"></section>
         <nav class="flex flex-wrap gap-4 text-sm text-lime-300"></nav>
         <noscript>Enable JavaScript and WebGL 2 to open the editor.</noscript>
       </main>

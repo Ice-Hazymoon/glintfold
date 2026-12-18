@@ -28,8 +28,17 @@ test("render accessible, localized documents with canonical URLs and no untruste
     assert.equal(html.match(/<li>/g).length, 3);
     assert.ok(!html.includes("should_not_be_reflected"));
     const data = JSON.parse(html.match(/application\/ld\+json">(.+?)<\/script>/)[1]);
-    assert.equal(data.inLanguage, res.headers.get("content-language"));
-    assert.equal(data.url, origin + path);
+    const [website, app] = data["@graph"];
+    assert.equal(website.url, origin + "/");
+    assert.equal(app.isPartOf["@id"], website["@id"]);
+    assert.equal(app.inLanguage, res.headers.get("content-language"));
+    assert.equal(app.url, origin + path);
+    assert.equal(app.screenshot, origin + "/editor.jpg");
+    assert.equal(html.match(/<summary/g).length, 3);
+    assert.equal(html.match(/property="og:locale:alternate"/g).length, 3);
+    assert.equal(html.match(/<h1\b/g).length, 1);
+    assert.equal(html.match(/rel="canonical"/g).length, 1);
+    assert.ok(!html.includes('content="/glintfold.jpg"'));
   }
 });
 

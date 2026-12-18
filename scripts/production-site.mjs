@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { renderPage, origin, routes } from "../server/render.mjs";
 
 const template = await readFile("dist/index.html", "utf8");
@@ -9,6 +9,7 @@ await mkdir("build", { recursive: true });
 // HTML to the Worker so request-time language selection is never bypassed.
 await writeFile("dist/.assetsignore", "/index.html\n/*/index.html\n/assets/model-import.worker*\n");
 await writeFile("dist/robots.txt", "User-agent: *\nAllow: /\nSitemap: " + origin + "/sitemap.xml\n");
+await copyFile("docs/editor.jpg", "dist/editor.jpg");
 const entries = routes
   .slice(1)
   .map((path) => "<url><loc>" + origin + path + "</loc></url>")

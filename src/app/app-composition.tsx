@@ -1,4 +1,5 @@
 import { Metrics } from "./Metrics";
+import { Guide } from "./Guide";
 import { track } from "./analytics";
 import { t } from "./i18n";
 import { exportToolcraftImageArtifact } from "@/toolcraft/runtime/export/image-artifact-export";
@@ -104,6 +105,7 @@ export const appComposition = composeToolcraftApp(appSchema, {
             ))}
           </div>
           <Metrics />
+          <Guide />
         </div>
       ),
       [strokeList]: ({ value, setValue }) => {

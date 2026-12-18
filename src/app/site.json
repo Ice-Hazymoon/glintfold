@@ -2,8 +2,8 @@
   "en": {
     "language": "en",
     "region": "en_US",
-    "title": "Glintfold — Plastic Wrap & Texture Generator",
-    "description": "Make realistic plastic wrap, crinkled film and zip bag effects in your browser. Shape folds on photos and export images or transparent PNG overlays up to 8K.",
+    "title": "Plastic Wrap Texture Generator & PNG Overlays | Glintfold",
+    "description": "Add realistic plastic wrap to photos for free. Shape creases, reflections and zip seals, then export a JPG, PNG or transparent overlay up to 8K in your browser.",
     "heading": "Plastic wrap texture generator",
     "noscript": "Enable JavaScript and WebGL 2 to open the editor.",
     "steps": [
@@ -11,13 +11,30 @@
       "Drag to stretch, twist or crease the film. Hold B to compare the original.",
       "Export the wrapped photo or save only the reflections and shadows as a transparent PNG."
     ],
-    "label": "English"
+    "label": "English",
+    "guide": "Quick start & common questions",
+    "source": "Source on GitHub",
+    "imageAlt": "Glintfold plastic wrap editor with glossy folds around a lime green panel",
+    "faq": [
+      [
+        "How do I export just the plastic wrap?",
+        "Choose Overlay PNG to save the highlights, shadows and seals on transparency. For refraction that bends the photo underneath, export the full image."
+      ],
+      [
+        "How do I make a resealable bag?",
+        "Choose Zip bag. Adjust the closure thickness and seam width, then drag the corners with Pull to add tension. Hold B to check the original photo."
+      ],
+      [
+        "Where do my photos go?",
+        "Your browser processes the photo locally with WebGL 2. You can keep editing offline after the app has been cached."
+      ]
+    ]
   },
   "zh": {
     "language": "zh-CN",
     "region": "zh_CN",
-    "title": "Glintfold — 在线塑料膜纹理生成器与照片覆膜工具",
-    "description": "在线模拟保鲜膜、揉皱薄膜和自封袋。用鼠标或手指塑造褶皱、调整光照，对比照片覆膜前后效果，导出最高 8K 的成品图或独立透明 PNG 膜层。",
+    "title": "在线塑料膜纹理生成器与透明 PNG 覆膜工具 | Glintfold",
+    "description": "免费为照片添加保鲜膜褶皱、自封袋封条和透明塑料反光。拖动调整纹理与光照，导出最高 8K 的 PNG、JPG 成品或透明膜层。图片在浏览器本地处理。",
     "heading": "在线塑料膜纹理生成器",
     "noscript": "请启用 JavaScript 与 WebGL 2 打开编辑器。",
     "steps": [
@@ -25,27 +42,61 @@
       "拖动来拉伸、扭转或压出折痕，按住 B 查看原图。",
       "导出覆膜成品，或将反光和阴影单独保存为透明 PNG。"
     ],
-    "label": "简体中文"
+    "label": "简体中文",
+    "guide": "快速上手与常见问题",
+    "source": "在 GitHub 查看源码",
+    "imageAlt": "Glintfold 塑料膜纹理工具，透明褶皱包裹着荧光绿色板材",
+    "faq": [
+      [
+        "怎样只导出透明塑料膜？",
+        "点击「导出透明膜 PNG」，保留高光、阴影和封边。要保留折射造成的底图变形，请导出完整的覆膜图片。"
+      ],
+      [
+        "怎样模拟自封袋？",
+        "选择「自封袋」，在「纹理与封边」里调整封条粗细和封边宽度。再用「拉伸」从边角向外拖，模拟袋子被拉紧的效果。"
+      ],
+      [
+        "图片会上传到服务器吗？",
+        "图片在本机通过 WebGL 2 处理，无需上传。首次联网完成缓存后，还能离线编辑。"
+      ]
+    ]
   },
   "ja": {
     "language": "ja",
     "region": "ja_JP",
-    "title": "Glintfold — フィルム質感ジェネレーター・写真加工",
-    "description": "ラップや透明フィルム、ジップ袋の質感をブラウザで作成。指やマウスでしわと光を調整し、加工した写真や透明PNGの反射レイヤーを最大8Kで書き出せます。",
-    "heading": "フィルム質感ジェネレーター",
+    "title": "透明フィルム・ラップの質感を作成｜Glintfold",
+    "description": "写真にラップのしわや透明な袋の反射を重ねる無料ツール。指やマウスで光と折り目を調整し、最大8Kの画像や透過PNG素材として保存。処理はブラウザ内で完結します。",
+    "heading": "透明フィルムのテクスチャ生成ツール",
     "noscript": "エディターを開くには JavaScript と WebGL 2 を有効にしてください。",
     "steps": [
       "プリセットを選ぶか、しわをランダムに生成します。サンプルや端末の写真を使用できます。",
       "ドラッグでフィルムを引き伸ばしたり、ねじったり、折り目を付けたりします。B キーを長押しすると元画像を確認できます。",
       "加工した写真を書き出すか、反射と影だけを透明 PNG として保存します。"
     ],
-    "label": "日本語"
+    "label": "日本語",
+    "guide": "使い方とよくある質問",
+    "source": "GitHub でソースを見る",
+    "imageAlt": "透明フィルムで黄緑色のパネルを包んだ Glintfold のカバー",
+    "faq": [
+      [
+        "透明フィルムの反射だけを保存するには？",
+        "透過 PNG の書き出しで光沢、影、シール部分を保存できます。下の写真が屈折する効果も残す場合は、写真と合成して書き出してください。"
+      ],
+      [
+        "ジップ袋の質感を作るには？",
+        "ジップ袋を選び、チャックの太さと縁の幅を調整します。角から外に向かってドラッグすると、フィルムに張りが出ます。"
+      ],
+      [
+        "写真はサーバーに送信されますか？",
+        "写真は WebGL 2 を使って端末内で処理します。初回のキャッシュが完了すると、オフラインでも編集できます。"
+      ]
+    ]
   },
   "es": {
     "language": "es",
     "region": "es_ES",
-    "title": "Glintfold — Generador de texturas de plástico",
-    "description": "Simula film transparente, arrugas y bolsas con cierre en tus fotos. Modela pliegues y reflejos y exporta la imagen o una capa PNG transparente hasta en 8K.",
+    "title": "Generador de texturas de plástico y capas PNG | Glintfold",
+    "description": "Añade plástico transparente, pliegues y cierres a tus fotos gratis. Ajusta los reflejos y guarda la imagen o una capa PNG transparente de hasta 8K.",
     "heading": "Generador de texturas de plástico",
     "noscript": "Activa JavaScript y WebGL 2 para abrir el editor.",
     "steps": [
@@ -53,6 +104,23 @@
       "Arrastra para estirar, torcer o plegar la película. Mantén B para ver el original.",
       "Exporta la foto con el efecto o guarda solo los reflejos y las sombras como PNG transparente."
     ],
-    "label": "Español"
+    "label": "Español",
+    "guide": "Guía rápida y preguntas frecuentes",
+    "source": "Código en GitHub",
+    "imageAlt": "Plástico transparente con pliegues sobre un panel verde lima en Glintfold",
+    "faq": [
+      [
+        "¿Cómo exporto solo el plástico?",
+        "Exporta la capa PNG transparente para guardar brillos, sombras y bordes. Exporta la imagen completa para conservar la refracción de la foto."
+      ],
+      [
+        "¿Cómo simulo una bolsa con cierre?",
+        "Elige la bolsa con cierre y ajusta el grosor del cierre y los bordes. Arrastra las esquinas hacia fuera para tensar el plástico."
+      ],
+      [
+        "¿Dónde se procesan las fotos?",
+        "Tu navegador procesa las fotos en el dispositivo con WebGL 2. Tras la primera carga completa, puedes editar sin conexión."
+      ]
+    ]
   }
 }
