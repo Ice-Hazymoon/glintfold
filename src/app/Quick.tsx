@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { ArrowDownToLine, Check, Eye, Globe2, Hand, MousePointer2, ScanLine } from "lucide-react";
 import { Button, Popover, PopoverContent, PopoverTrigger } from "@/toolcraft/ui";
 import { lang, languages, rememberLanguage, t } from "./i18n";
+import { pouchDemo } from "./app-identity";
 import site from "./site.json";
 import css from "./Quick.module.css";
 
@@ -48,7 +49,7 @@ export function Quick({
             <a
               key={code}
               lang={code}
-              href={"/" + code + "/"}
+              href={"/" + code + "/" + (pouchDemo ? "?demo=pouch" : "")}
               hrefLang={code}
               onClick={() => rememberLanguage(code)}
               aria-current={lang === code ? "true" : undefined}

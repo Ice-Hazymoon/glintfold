@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="2400" viewBox="0 0 1200 1600" fill="#fffdf2">
+  <title>Glintfold — Sheet 07</title>
+  <rect width="1200" height="1600" fill="#003998"/>
+  <defs>
+    <g id="orb" fill="none" stroke="#fffdf2" stroke-width="3.5">
+      <circle r="48"/><ellipse rx="24" ry="48"/>
+      <path d="M-48 0H48M-42 23H42M-42-23H42M0-48V48"/>
+    </g>
+    <g id="register" fill="none" stroke="#fffdf2" stroke-width="3">
+      <path d="M-21 0H21M0-21V21"/><circle r="11"/>
+    </g>
+    <pattern id="lines" width="54" height="70" patternUnits="userSpaceOnUse">
+      <path d="M0 0H4V70H0ZM8 0H15V70H8ZM18 0H20V70H18ZM25 0H28V70H25ZM30 0H39V70H30ZM43 0H45V70H43ZM48 0H51V70H48Z"/>
+    </pattern>
+  </defs>
+  <use href="#orb" transform="translate(131 127) rotate(-25)"/>
+  <g font-family="Arial,Helvetica,sans-serif" font-size="33" font-weight="700" letter-spacing="-1.2">
+    <text x="204" y="121">Glintfold™</text>
+    <text x="204" y="158">Material Studies</text>
+    <text x="1118" y="121" text-anchor="end">Sheet 07</text>
+    <text x="1118" y="158" text-anchor="end">Polyethylene</text>
+  </g>
+  <use href="#register" transform="translate(90 316)"/><use href="#register" transform="translate(1110 316)"/>
+  <use href="#register" transform="translate(90 1284)"/><use href="#register" transform="translate(1110 1284)"/>
+  <g fill="#ffe100" fill-rule="evenodd" transform="translate(79 411)">
+    <path d="M240 147H136V98Q136 74 119 74T102 98V284Q102 308 120 308T138 284V233H118V165H240V376H173L165 349Q145 382 93 382Q0 382 0 270V109Q0 -6 120 -6T240 109Z"/>
+    <path d="M254 0H359V289H426V376H254ZM438 0H540V376H438ZM556 0H659L717 184L710 0H798V376H697L638 189L645 376H556ZM810 0H1042V86H978V376H874V86H810Z"/>
+    <g transform="translate(0 402)">
+      <path d="M0 0H222V84H110V155H209V235H110V376H0Z"/>
+      <path d="M235 114Q235 -6 369 -6T503 114V262Q503 382 369 382T235 262ZM347 100V276Q347 304 369 304T391 276V100Q391 72 369 72T347 100Z"/>
+      <path d="M519 0H630V289H752V376H519Z"/>
+      <path d="M764 0H907Q1042 0 1042 114V262Q1042 376 907 376H764ZM876 79V297H891Q928 297 928 260V116Q928 79 891 79Z"/>
+    </g>
+  </g>
+  <rect x="80" y="1420" width="274" height="64" fill="url(#lines)"/>
+  <text x="80" y="1511" font-family="monospace" font-size="21" letter-spacing="7.1">0 7236 4082 1</text>
+  <g stroke="#fffdf2" stroke-width="3" fill="none"><rect x="892" y="1422" width="226" height="84" rx="42"/></g>
+  <text x="1005" y="1475" font-family="Arial,Helvetica,sans-serif" font-size="34" font-weight="bold" text-anchor="middle">PE–LD 04</text>
+</svg>

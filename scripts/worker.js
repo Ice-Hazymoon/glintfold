@@ -70,7 +70,9 @@ self.addEventListener("fetch", (event) => {
     );
   } else if (
     !url.search &&
-    (shell.includes(path) || /^\/samples\/(strawberries|seafood|magazine)\.webp$/.test(path))
+    (shell.includes(path) ||
+      path === "/samples/poster.svg" ||
+      /^\/samples\/(strawberries|seafood|magazine)\.webp$/.test(path))
   ) {
     event.respondWith(
       (async () => {

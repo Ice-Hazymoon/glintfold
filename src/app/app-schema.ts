@@ -7,7 +7,7 @@ import {
   type ToolcraftControlApplicabilitySchema,
 } from "@/toolcraft/runtime";
 import appDefaults from "./app-defaults.json" with { type: "json" };
-import { appIdentity } from "./app-identity";
+import { appIdentity, pouchDemo } from "./app-identity";
 import { defaults } from "./film";
 
 const always = { mode: "always" } as const;
@@ -37,6 +37,7 @@ function dial(
   };
 }
 
+export const bagBrush = defineToolcraftCustomControlType("bagBrush");
 export const gallery = defineToolcraftCustomControlType("filmGallery");
 export const sources = defineToolcraftCustomControlType("filmSources");
 export const strokeList = defineToolcraftCustomControlType("filmStrokes");
@@ -66,7 +67,7 @@ export const appSchema = defineToolcraft({
                 type: "segmented",
                 target: "preview.mode",
                 label: t("预览模式"),
-                defaultValue: "split",
+                defaultValue: pouchDemo ? "wrapped" : "split",
                 applicability: always,
                 options: [
                   { label: t("纯纹理"), value: "texture" },
@@ -79,7 +80,7 @@ export const appSchema = defineToolcraft({
                 type: sources,
                 target: "art.source",
                 label: t("示例底图"),
-                defaultValue: "magazine",
+                defaultValue: pouchDemo ? "poster" : "magazine",
                 applicability: always,
                 keyframeable: false,
               },
@@ -111,6 +112,21 @@ export const appSchema = defineToolcraft({
                 unit: "%",
                 applicability: when("preview.mode", "split"),
               },
+              bagBrush: {
+                type: bagBrush,
+                target: "brush.pouch",
+                label: t("画布工具"),
+                description: t("压贴让底图变清晰，鼓起让它逐渐虚化。"),
+                defaultValue: "pull",
+                keyframeable: false,
+                applicability: {
+                  mode: "conditional",
+                  all: [
+                    { target: "film.preset", equals: "pouch" },
+                    { target: "preview.mode", oneOf: ["wrapped", "texture"] },
+                  ],
+                },
+              },
               brush: {
                 type: "segmented",
                 label: t("画布工具"),
@@ -118,7 +134,10 @@ export const appSchema = defineToolcraft({
                 defaultValue: "pull",
                 applicability: {
                   mode: "conditional",
-                  all: [{ target: "preview.mode", oneOf: ["wrapped", "texture"] }],
+                  all: [
+                    { target: "film.preset", notEquals: "pouch" },
+                    { target: "preview.mode", oneOf: ["wrapped", "texture"] },
+                  ],
                 },
                 options: [
                   { label: t("拉伸"), value: "pull" },
@@ -131,7 +150,7 @@ export const appSchema = defineToolcraft({
                 type: gallery,
                 target: "film.preset",
                 label: t("纹理预设"),
-                defaultValue: defaults.preset,
+                defaultValue: pouchDemo ? "pouch" : defaults.preset,
                 applicability: film,
                 keyframeable: false,
               },
@@ -148,6 +167,17 @@ export const appSchema = defineToolcraft({
               },
               intensity: dial("intensity", "覆膜强度", 0, 150),
               density: dial("density", "褶皱密度"),
+              diffusion: dial("diffusion", "膜下虚化", 0, 100, "%", {
+                mode: "conditional",
+                all: [
+                  { target: "film.preset", equals: "pouch" },
+                  { target: "preview.mode", oneOf: ["wrapped", "split"] },
+                ],
+              }),
+              grain: dial("grain", "表面颗粒", 0, 100, "%", {
+                mode: "conditional",
+                all: [hasFilm, { target: "film.preset", equals: "pouch" }],
+              }),
             },
           },
           {
@@ -166,7 +196,10 @@ export const appSchema = defineToolcraft({
                 mode: "conditional",
                 all: [hasFilm, { target: "film.preset", equals: "zip" }],
               }),
-              seed: dial("seed", "随机种子", 1, 9999, ""),
+              seed: {
+                ...dial("seed", "随机种子", 1, 9999, ""),
+                defaultValue: pouchDemo ? 21 : defaults.seed,
+              },
               aa: {
                 type: "segmented",
                 target: "film.aa",

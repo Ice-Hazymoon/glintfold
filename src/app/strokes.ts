@@ -35,7 +35,7 @@ export function creasePath(points: Point[], radius: number, shape: Point) {
   return path;
 }
 
-const modes = { pull: 0, twist: 1, smooth: 2, crease: 3 };
+const modes = { pull: 0, twist: 1, smooth: 2, crease: 3, press: 4, lift: 5 };
 
 // One row per stroke: bounds, brush parameters, then line segments. The
 // rectangle lets the shader reject distant strokes without walking their path.

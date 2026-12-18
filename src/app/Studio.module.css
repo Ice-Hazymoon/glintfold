@@ -89,6 +89,31 @@
   font-size: 11px;
   color: var(--muted-foreground);
 }
+@media (min-width: 741px), (min-width: 591px) and (orientation: landscape) {
+  .grid .tile[data-material="pouch"] {
+    grid-column: 1 / -1;
+    position: relative;
+  }
+  .grid .tile[data-material="pouch"] canvas {
+    height: 43px;
+    object-fit: cover;
+  }
+  .grid .tile[data-material="pouch"] span {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    padding-left: 12px;
+    color: white;
+    background: linear-gradient(90deg, #090909ee, #09090988 27%, transparent 66%);
+    font-size: 12px;
+    font-weight: 540;
+    border-radius: 6px;
+  }
+  .grid .tile[data-material="pouch"][aria-pressed="true"] span {
+    color: var(--film-accent);
+  }
+}
 .tile canvas {
   pointer-events: none;
   aspect-ratio: 4/3;
@@ -109,6 +134,22 @@
   outline: 2px solid currentColor;
   outline-offset: 1px;
 }
+.tools {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+}
+.tools button {
+  height: 30px;
+  font-size: 12px;
+  padding: 0 2px;
+  gap: 5px;
+}
+.tools button[aria-pressed="true"] {
+  color: var(--film-accent);
+  background: color-mix(in srgb, var(--film-accent) 13%, var(--background));
+}
 .examples {
   display: grid;
   gap: 7px;
@@ -120,7 +161,7 @@
 }
 .examples > div {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 4px;
 }
 .examples button {
@@ -166,7 +207,9 @@
   color: var(--film-accent);
 }
 .examples button {
-  font-size: clamp(11px, 0.9vw, 12px);
+  font-size: clamp(10px, 0.82vw, 12px);
+  min-width: 0;
+  padding-inline: 1px;
   height: 30px;
 }
 .examples [aria-pressed="true"] {
@@ -188,7 +231,7 @@
     font-size: 11px;
   }
 }
-@media (max-width: 699px) and (orientation: portrait), (max-width: 590px) {
+@media (max-width: 740px) and (orientation: portrait), (max-width: 590px) {
   .grid {
     display: flex;
     overflow-x: auto;

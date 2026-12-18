@@ -84,7 +84,10 @@ vec2 sweptSlope(vec2 along, vec2 normal, float x, float y, float span, float w) 
   float ends = .282095*(exp(-b*b)-exp(-a*a));
   return (normal*(h*coverage)+along*ends)*exp(-h*h);
 }
-vec2 sculpt(vec2 p, out float remaining, out vec2 fold) {
+vec2 sculpt(vec2 p, out float remaining, out vec2 fold, out vec4 depth) {
+  // Accumulate the two pressure brushes front to back. XY holds the
+  // shoulder slope, Z the painted air gap, W the remaining coverage.
+  depth = vec4(0.,0.,0.,1.);
   remaining = 1.;
   fold = vec2(0.);
   for (int i = 0; i < uPullCount; i++) {
@@ -94,6 +97,7 @@ vec2 sculpt(vec2 p, out float remaining, out vec2 fold) {
     vec4 box = (bounds-.5)*uShape.xyxy;
     vec2 outside = max(box.xy-p,p-box.zw);
     int mode = int(tool.y);
+    if (mode>=4 && uPreset!=6) continue;
     if (max(outside.x,outside.y) > (mode == 3 ? .84 : 2.)*r) continue;
     if (mode == 1) {
       vec4 endpoints = texelFetch(uStrokes,ivec2(2,i),0);
@@ -112,6 +116,7 @@ vec2 sculpt(vec2 p, out float remaining, out vec2 fold) {
     vec2 probe = p + (.036*r)*stress;
     float width = .083*(1.+.29*stress.y);
     float best = 99.;
+    vec3 pressure = vec3(0.);
     vec2 ridge = vec2(0.), shoulder = vec2(0.);
     vec2 drag = vec2(0.);
     for (int j = 0; j < int(tool.z); j++) {
@@ -127,6 +132,13 @@ vec2 sculpt(vec2 p, out float remaining, out vec2 fold) {
       vec2 local = (probe-segment.xy-v*t)/r;
       float dist = dot(local,local);
       best = min(best,dist);
+      if (mode>=4) {
+        // Average nearby directions at bends. A tap is a valid zero-length
+        // span and repeated mouse samples must not increase brush strength.
+        float w = exp2(-11.*dist)*max(len/r,.003);
+        pressure += vec3(local,1.)*w;
+        continue;
+      }
       if (mode == 2 || len < .000001 || (mode == 3 && dist > .62)) continue;
       vec2 axis = v/len, normal = vec2(-axis.y,axis.x);
       vec2 z = (probe-segment.xy)/r;
@@ -142,7 +154,14 @@ vec2 sculpt(vec2 p, out float remaining, out vec2 fold) {
         drag += axis*(.72*r*travel*exp2(-2.25*h*h));
       }
     }
-    if (mode == 2) {
+    if (mode>=4) {
+      float cover = 1.-smoothstep(.016,1.,best);
+      float weight = cover * depth.w;
+      float lifted = mode==5 ? 1. : 0.;
+      depth.xy += (lifted-.5)*.64*weight*pressure.xy/max(pressure.z,.00000001);
+      depth.z += lifted*weight;
+      depth.w *= 1.-cover;
+    } else if (mode == 2) {
       remaining *= 1.-smoothstep(.02,.76,exp2(-3.*best));
     } else if (mode == 3) {
       if (best>.62) continue;
@@ -453,15 +472,36 @@ vec4 samplePhoto(vec2 uv, vec2 dx, vec2 dy) {
   return mix(clamp(result,low,high),base,smoothstep(.62,1.,footprintSize));
 }
 
-vec4 imageAt(vec2 p, vec2 inset, vec2 bend, float foot) {
+// Reconstruct a soft disk using trilinear taps with a continuous mip level.
+// Use material-space distances so the blur stays put when the view changes.
+vec4 diffusePhoto(vec2 uv, vec2 dx, vec2 dy, float radius) {
+  if (radius<=0.) return samplePhoto(uv,dx,dy);
+  vec2 span = radius*abs(rotate(-uRotation)*(1./uImageScale));
+  vec2 texels = vec2(textureSize(uArt,0));
+  float screen = max(length(dx*texels),length(dy*texels));
+  float diameter = max(span.x*texels.x,span.y*texels.y);
+  float fade = smoothstep(.22,1.,diameter/max(1.,screen));
+  if (fade<=0.) return samplePhoto(uv,dx,dy);
+  float lod = log2(max(screen,diameter*1.34));
+  vec4 soft = textureLod(uArt,uv,lod)*4.;
+  for(int i=0;i<8;i++){
+    float angle = float(i)*.785398163;
+    soft += textureLod(uArt,uv+span*vec2(cos(angle),sin(angle)),lod);
+  }
+  soft *= 1./12.;
+  if(fade>=1.) return soft;
+  return mix(samplePhoto(uv,dx,dy),soft,fade);
+}
+
+vec4 imageAt(vec2 p, vec2 inset, vec2 bend, float foot, float blur) {
   if (!uHasArt || uMode == 1) return vec4(0.);
   vec2 scale = uImageScale;
   vec2 q = (p+bend*.48*inset/(inset+.01))/scale;
   float inside = smoothstep(-foot,foot,min(min2((.5-abs(q))*scale),min2(.5*uShape-inset-abs(p))));
 
   vec2 uv = rotate(-uRotation)*((p+bend)/scale) * uFlip + .5;
-  vec4 a = samplePhoto(uv,rotate(-uRotation)*vec2(uShape.x/uResolution.x/scale.x,0.),
-                                rotate(-uRotation)*vec2(0.,uShape.y/uResolution.y/scale.y));
+  vec4 a = diffusePhoto(uv,rotate(-uRotation)*vec2(uShape.x/uResolution.x/scale.x,0.),
+                                rotate(-uRotation)*vec2(0.,uShape.y/uResolution.y/scale.y),blur);
   // Midtone lift and gentle saturation leave the black point and paper
   // white intact. User imports get a neutral grade.
   vec3 rgb = a.rgb / max(a.a,.0001);
@@ -507,6 +547,8 @@ vec2 support(vec2 p) {
   return .053*slope*uContact*smoothstep(0.,.065,min2(.5-abs(uv-.5)));
 }
 
+vec4 packageAt(vec2 p,vec2 material,vec2 fold,float remaining,float foot,vec4 depth);
+
 void main() {
   vec2 uv = (uOrigin + vec2(gl_FragCoord.x,uTile.y-gl_FragCoord.y))/uResolution;
   vec2 p = (uv-.5)*uShape;
@@ -521,13 +563,19 @@ void main() {
   // 2x2 derivative quad active so the last wrapped pixel stays filtered.
   float quadLeft = uOrigin.x + 2.*floor(gl_FragCoord.x*.5);
   if (uMode == 2 || uAmount == 0. || (!uLayer && quadLeft >= uSplit*uResolution.x)) {
-    color = uLayer ? vec4(0.) : imageAt(p,inset,vec2(0.),foot);
+    color = uLayer ? vec4(0.) : imageAt(p,inset,vec2(0.),foot,0.);
     return;
   }
   vec2 pos = (uv-.5)*uShape;
   float remaining;
   vec2 fold;
-  vec2 material = sculpt(pos,remaining,fold);
+  vec4 depth;
+  vec2 material = sculpt(pos,remaining,fold,depth);
+  if (uPreset == 6) {
+    vec4 bag = packageAt(p,material,fold,remaining,foot,depth);
+    color = uLayer || uv.x < uSplit ? bag : imageAt(p,inset,vec2(0.),foot,0.);
+    return;
+  }
   float border = min2((.5-abs(uv-.5))*uShape);
   float rim = 1.-smoothstep(edge,edge+.13,border);
   float rough = 1.-uGloss;
@@ -576,6 +624,6 @@ void main() {
   // when composited on white paper. RGB is premultiplied throughout.
   vec4 film = vec4(uTint*alpha,alpha + sat(shadow*uAmount)*(1.-alpha));
   if (uLayer) { color = film; return; }
-  vec4 art = imageAt(p,inset,bend*remaining*uAmount*uRefract,foot);
-  color = uv.x < uSplit ? film+art*(1.-film.a) : imageAt(p,inset,vec2(0.),foot);
+  vec4 art = imageAt(p,inset,bend*remaining*uAmount*uRefract,foot,0.);
+  color = uv.x < uSplit ? film+art*(1.-film.a) : imageAt(p,inset,vec2(0.),foot,0.);
 }

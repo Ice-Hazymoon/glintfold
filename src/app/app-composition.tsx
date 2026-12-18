@@ -4,11 +4,23 @@ import { t } from "./i18n";
 import { exportToolcraftImageArtifact } from "@/toolcraft/runtime/export/image-artifact-export";
 import { composeToolcraftApp } from "@/toolcraft/runtime/react";
 import { Actions, Button } from "@/toolcraft/ui";
-import { appSchema, gallery, sources, strokeList } from "./app-schema";
+import { ArrowDownToLine, ArrowUpFromLine, Eraser, MoveUpRight, Spline, Tornado } from "lucide-react";
+import { appSchema, bagBrush, gallery, sources, strokeList } from "./app-schema";
 import { MAX_PULLS, presets, readPulls, samples, sceneRect } from "./film";
 import styles from "./Studio.module.css";
 import type { Renderer } from "./renderer";
 import { Studio } from "./Studio";
+
+// Feature the new material without renumbering shader presets.
+const galleryOrder = [...presets].sort((a, b) => Number(b[0] === "pouch") - Number(a[0] === "pouch"));
+const pouchTools = [
+  ["pull", "拉伸", MoveUpRight],
+  ["twist", "扭转", Tornado],
+  ["crease", "压痕", Spline],
+  ["smooth", "抚平", Eraser],
+  ["press", "压贴", ArrowDownToLine],
+  ["lift", "鼓起", ArrowUpFromLine],
+] as const;
 
 let renderer: Renderer | null = null;
 let grid: HTMLDivElement | null = null;
@@ -82,14 +94,36 @@ export const appComposition = composeToolcraftApp(appSchema, {
           </div>
         );
       },
+      [bagBrush]: ({ value, setValue }) => (
+        <div
+          className={styles.tools}
+          role="group"
+          aria-label={t("画布工具")}
+          title={t("压贴让底图变清晰，鼓起让它逐渐虚化。")}
+        >
+          {pouchTools.map(([key, name, Icon]) => (
+            <Button
+              variant="secondary"
+              type="button"
+              key={key}
+              aria-pressed={value === key}
+              onClick={() => setValue(key)}
+            >
+              <Icon size={14} aria-hidden="true" />
+              {t(name)}
+            </Button>
+          ))}
+        </div>
+      ),
       [gallery]: ({ value, setValue }) => (
         <div className={styles.gallery}>
           <div ref={registerGrid} className={styles.grid} role="group" aria-label={t("纹理预设")}>
-            {presets.map(([id, label]) => (
+            {galleryOrder.map(([id, label]) => (
               <Button
                 key={id}
                 type="button"
                 variant="ghost"
+                data-material={id}
                 className={styles.tile}
                 onClick={() => {
                   setValue(id);

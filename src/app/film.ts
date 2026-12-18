@@ -5,6 +5,7 @@ export const presets = [
   ["flow", "流动褶纹"],
   ["twist", "旋涡薄膜"],
   ["zip", "自封袋"],
+  ["pouch", "包装袋"],
 ] as const;
 
 // Choose macro geometry independently of the high-frequency noise lattice.
@@ -21,8 +22,8 @@ export function foldPattern(seed: number, preset: number) {
   }
   const signed = () => 2 * random() - 1;
   // Sealed bags are constrained by the zipper, loose sheets can turn freely.
-  const direction = [0.66, 0.84, 1.55, 1.55, 1.55, 0.27][preset] * signed();
-  const bend = [0.33, 0.57, 0.62, 0.8, 0.27, 0.29][preset];
+  const direction = [0.66, 0.84, 1.55, 1.55, 1.55, 0.27, 1.52][preset] * signed();
+  const bend = [0.33, 0.57, 0.62, 0.8, 0.27, 0.29, 0.55][preset];
   // A second bend can reinforce the first or reverse into an S curve.
   const gain = random(),
     polarity = random() < 0.5 ? -1 : 1;
@@ -45,6 +46,7 @@ export const samples = [
   { id: "strawberries", title: "草莓", width: 1448, height: 1086 },
   { id: "magazine", title: "杂志", width: 1086, height: 1448 },
   { id: "seafood", title: "海鲜", width: 1448, height: 1086 },
+  { id: "poster", title: "海报", width: 1800, height: 2400 },
 ] as const;
 
 export const defaults = {
@@ -58,6 +60,8 @@ export const defaults = {
   contrast: 15,
   saturation: 5,
   contact: 40,
+  diffusion: 58,
+  grain: 55,
   seal: 55,
   light: 32,
   gloss: 82,
@@ -71,12 +75,13 @@ export const defaults = {
 export const MAX_PULLS = 64;
 export type Point = [number, number];
 export const MAX_POINTS = 32;
+export const brushModes = ["pull", "twist", "smooth", "crease", "press", "lift"] as const;
 export type Pull = {
   start: Point;
   end: Point;
   via?: Point[];
   radius: number;
-  mode: "pull" | "twist" | "smooth" | "crease";
+  mode: (typeof brushModes)[number];
 };
 
 export function readPulls(value: unknown): Pull[] {
@@ -92,7 +97,7 @@ export function readPulls(value: unknown): Pull[] {
         Number.isFinite(p.radius) &&
         p.radius > 0 &&
         p.radius <= 1 &&
-        ["pull", "twist", "smooth", "crease"].includes(p.mode) &&
+        brushModes.includes(p.mode) &&
         (p.via == null ||
           (Array.isArray(p.via) && p.via.length <= MAX_POINTS - 2 && p.via.every(point))),
     )
@@ -153,7 +158,7 @@ export function getArt(
   if (sample)
     return {
       ref: sample.id,
-      url: `/samples/${sample.id}.webp`,
+      url: sample.id === "poster" ? "/samples/poster.svg" : `/samples/${sample.id}.webp`,
       angle: 0,
       flipX: false,
       flipY: false,

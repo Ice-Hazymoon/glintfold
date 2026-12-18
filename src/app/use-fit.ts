@@ -11,16 +11,50 @@ const secondary = ["runtime.setup", "detail", "sculpt", "light", "source", "runt
 export function useFit() {
   const viewport = useToolcraftCanvasViewportFrame();
   const size = useToolcraftSelector((s) => s.canvas.size);
-  const collapsed = useToolcraftSelector((s) => s.panels.controls.collapsed);
+  const collapsed = useToolcraftSelector((s) => s.panels.controls.collapsed ?? false);
   const hidden = useToolcraftSelector((s) => s.panels.controls.hidden);
   const position = useToolcraftSelector((s) => s.panels.controls.offset);
   const dispatch = useToolcraftDispatch();
   const [scale, setScale] = useState(1);
-  const [extent, setExtent] = useState(1);
   const initialized = useRef(false);
   const latest = useRef({ zoom: viewport.zoom, offset: viewport.offset });
   latest.current = { zoom: viewport.zoom, offset: viewport.offset };
   const { viewport: screen } = viewport;
+  const floating =
+    !!screen &&
+    (screen.width <= 740 || (screen.width <= 1024 && window.matchMedia("(pointer: coarse)").matches));
+  // Only a visible desktop panel changes the fit rectangle. In particular,
+  // opening the mobile sheet must preserve the user's zoom and pan.
+  const reservedPanel = floating || collapsed || hidden ? null : position;
+  const desktopCollapsed = useRef<boolean | null>(null);
+
+  useLayoutEffect(() => {
+    if (!screen) return;
+    if (floating && desktopCollapsed.current === null) {
+      desktopCollapsed.current = collapsed;
+      dispatch({ type: "panels.update", panelId: "controls", patch: { collapsed: true } });
+    } else if (!floating && desktopCollapsed.current !== null) {
+      dispatch({
+        type: "panels.update",
+        panelId: "controls",
+        patch: { collapsed: desktopCollapsed.current },
+      });
+      desktopCollapsed.current = null;
+    }
+  }, [floating, screen, collapsed, dispatch]);
+
+  useLayoutEffect(() => {
+    if (!floating) return;
+    // On phones the header is fixed, so the title doubles as a large tap
+    // target for the existing Toolcraft toggle. Keep reset independent.
+    function toggle(event: MouseEvent) {
+      if (!(event.target instanceof Element) || event.target.closest("button")) return;
+      if (event.target.closest('[data-slot="properties-panel-header"]'))
+        dispatch({ type: "panels.update", panelId: "controls", patch: { collapsed: !collapsed } });
+    }
+    document.addEventListener("click", toggle);
+    return () => document.removeEventListener("click", toggle);
+  }, [floating, collapsed, dispatch]);
 
   useLayoutEffect(() => {
     if (initialized.current || !screen) return;
@@ -42,28 +76,19 @@ export function useFit() {
     let anchor = { x: 0, y: 0 };
     let sheetScale = 1;
     function sync(force = false) {
-      const bounds = panel?.getBoundingClientRect();
-      const bottomSheet = getComputedStyle(root).getPropertyValue("--docked").trim() === "1";
+      const bounds = reservedPanel && panel?.getBoundingClientRect();
       const gap = width < 740 || height < 550 ? 10 : 24;
       let left = 0,
-        right = width,
-        end = height;
-      if (bounds && !hidden) {
-        if (bottomSheet) end = bounds.top;
-        else if (!collapsed) {
-          if (bounds.left >= width - bounds.right) right = bounds.left;
-          else left = bounds.right;
-        }
+        right = width;
+      if (bounds) {
+        if (bounds.left >= width - bounds.right) right = bounds.left;
+        else left = bounds.right;
       }
-      // Cut off pixels hidden by the full-width dock, keeping the overscan
-      // in previewWindow. Floating desktop panels can move over the canvas.
-      setExtent(Math.min(1, Math.max(0.1, end / height)));
       const mid = (left + right) / 2;
       root.style.setProperty("--tools-x", mid + "px");
-      root.style.setProperty("--tools-bottom", Math.round(height - end) + "px");
       root.style.setProperty("--quick-x", left + "px");
       const top = shortcuts?.getBoundingClientRect().bottom ?? 44;
-      const bottom = Math.min(end, toolbar?.getBoundingClientRect().top ?? end - 50);
+      const bottom = toolbar?.getBoundingClientRect().top ?? height - 50;
       const key = [left, right, top, bottom].join("/");
       if (!force && previous === key) return;
       previous = key;
@@ -108,7 +133,7 @@ export function useFit() {
       dispatch({ type: "canvas.setViewport", ...latest.current });
     }
     const observer = new ResizeObserver(queue);
-    if (panel) observer.observe(panel);
+    if (reservedPanel && panel) observer.observe(panel);
     if (toolbar) observer.observe(toolbar);
     if (shortcuts) observer.observe(shortcuts);
     document.addEventListener("click", center, true);
@@ -120,7 +145,7 @@ export function useFit() {
       document.removeEventListener("click", center, true);
       document.removeEventListener("dblclick", center, true);
     };
-  }, [screen, size, collapsed, hidden, position, dispatch]);
+  }, [screen, size, reservedPanel, dispatch]);
 
   useLayoutEffect(() => {
     const percent = document.querySelector<HTMLElement>(
@@ -135,14 +160,14 @@ export function useFit() {
     const zoom = viewport.zoom * scale;
     const rect = viewport.worldRect;
     const worldRect =
-      !rect || (scale === 1 && extent === 1)
+      !rect || scale === 1
         ? rect
         : {
             x: rect.x / scale,
             y: rect.y / scale,
             width: rect.width / scale,
-            height: (rect.height * extent) / scale,
+            height: rect.height / scale,
           };
     return { zoom, worldRect };
-  }, [viewport, scale, extent]);
+  }, [viewport, scale]);
 }

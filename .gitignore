@@ -43,6 +43,7 @@ Thumbs.db
 
 # Local references, never bundled
 /PNG/
+/Effect.psd
 
 # Locally exported QA renders
 /examples/

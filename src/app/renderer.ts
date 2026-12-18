@@ -4,7 +4,11 @@ import { strokeBuffer } from "./strokes";
 import { sampling } from "./sampling";
 import type { ToolcraftProductExportFrameContext } from "@/toolcraft/runtime";
 import { defaults, fittedImage, foldPattern, getArt, presets, type Art, type Values } from "./film";
-import fragment from "./plastic.frag?raw";
+import { packagingBuffer } from "./packaging";
+import plastic from "./plastic.frag?raw";
+import packaging from "./packaging.glsl?raw";
+
+const fragment = plastic + "\n" + packaging;
 
 const vertex = `#version 300 es
 void main() {
@@ -130,6 +134,8 @@ export function makeRenderer(canvas: HTMLCanvasElement) {
     if (source instanceof ImageBitmap) source.close();
   }
 
+  const pouch = packagingBuffer(gl, 3);
+  gl.uniform1i(u("Pleats"), 3);
   const strokes = strokeBuffer(gl, 2);
   gl.uniform1i(u("Strokes"), 2);
   let photo: [number, number] = [1, 1];
@@ -219,6 +225,10 @@ export function makeRenderer(canvas: HTMLCanvasElement) {
     gl.uniform1f(u("Split"), mode === "split" ? Number(values["preview.split"] ?? 50) / 100 : 1);
     gl.uniform1i(u("Preset"), preset);
     const seed = param("seed");
+    if (values["film.preset"] === "pouch") {
+      pouch.update(seed);
+      gl.uniform2f(u("Pouch"), param("diffusion") / 100, param("grain") / 100);
+    }
     if (seed !== layoutSeed || preset !== layoutPreset) {
       layoutSeed = seed;
       layoutPreset = preset;
@@ -273,7 +283,7 @@ export function makeRenderer(canvas: HTMLCanvasElement) {
       const { width, height } = targets[0];
       const stripWidth = width * presets.length;
       if (!thumbnailStrip || thumbnailStrip.width !== stripWidth || thumbnailStrip.height !== height) {
-        // Queue all six viewports before copying back to a single 2D surface.
+        // Queue all preset viewports before copying back to a single 2D surface.
         // Subtract each viewport's left edge from gl_FragCoord in uOrigin.
         const strip = document.createElement("canvas");
         strip.width = stripWidth;
@@ -376,6 +386,7 @@ export function makeRenderer(canvas: HTMLCanvasElement) {
       thumbnailStrip = null;
       aa.dispose();
       strokes.dispose();
+      pouch.dispose();
       gl.deleteProgram(program);
     },
   };

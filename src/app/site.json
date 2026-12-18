@@ -21,8 +21,8 @@
         "Choose Overlay PNG to save the highlights, shadows and seals on transparency. For refraction that bends the photo underneath, export the full image."
       ],
       [
-        "How do I make a resealable bag?",
-        "Choose Zip bag. Adjust the closure thickness and seam width, then drag the corners with Pull to add tension. Hold B to check the original photo."
+        "How do I wrap a print or make a zip bag?",
+        "Choose Packaging and switch to Wrap. Use Press to bring the print into focus or Lift to soften it. For a resealable bag, choose Zip bag and adjust the closure thickness and seam width."
       ],
       [
         "Where do my photos go?",
@@ -52,8 +52,8 @@
         "点击「导出透明膜 PNG」，保留高光、阴影和封边。要保留折射造成的底图变形，请导出完整的覆膜图片。"
       ],
       [
-        "怎样模拟自封袋？",
-        "选择「自封袋」，在「纹理与封边」里调整封条粗细和封边宽度。再用「拉伸」从边角向外拖，模拟袋子被拉紧的效果。"
+        "包装袋和自封袋怎么选？",
+        "想让字在膜下虚实交替，选「包装袋」和「覆膜」。用「压贴」让字变清晰，用「鼓起」让字虚化。需要封条时选「自封袋」，在「纹理与封边」里调整封条粗细和封边宽度。"
       ],
       [
         "图片会上传到服务器吗？",
@@ -83,8 +83,8 @@
         "透過 PNG の書き出しで光沢、影、シール部分を保存できます。下の写真が屈折する効果も残す場合は、写真と合成して書き出してください。"
       ],
       [
-        "ジップ袋の質感を作るには？",
-        "ジップ袋を選び、チャックの太さと縁の幅を調整します。角から外に向かってドラッグすると、フィルムに張りが出ます。"
+        "包装袋とジップ袋の使い分けは？",
+        "「包装袋」を選び、プレビューを「包装」にします。「密着」で下の文字を鮮明にし、「浮かす」でぼかせます。チャックを付けるには「ジップ袋」を選び、チャックの太さと縁の幅を調整します。"
       ],
       [
         "写真はサーバーに送信されますか？",
@@ -114,8 +114,8 @@
         "Exporta la capa PNG transparente para guardar brillos, sombras y bordes. Exporta la imagen completa para conservar la refracción de la foto."
       ],
       [
-        "¿Cómo simulo una bolsa con cierre?",
-        "Elige la bolsa con cierre y ajusta el grosor del cierre y los bordes. Arrastra las esquinas hacia fuera para tensar el plástico."
+        "¿Cómo envuelvo un cartel o simulo una bolsa con cierre?",
+        "Elige Envoltorio y cambia a la vista Funda. Usa Presionar para enfocar el cartel o Elevar para difuminarlo. Para añadir un cierre, elige Bolsa zip y ajusta el grosor del cierre y el ancho del borde."
       ],
       [
         "¿Dónde se procesan las fotos?",

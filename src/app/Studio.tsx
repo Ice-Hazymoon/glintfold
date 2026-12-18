@@ -11,7 +11,7 @@ import {
   useToolcraftSelector,
   useToolcraftViewportInteractionActive,
 } from "@/toolcraft/runtime/react";
-import { defaults, extendStroke, getArt, readPulls, type Pull } from "./film";
+import { brushModes, defaults, extendStroke, getArt, readPulls, type Pull } from "./film";
 import { makeRenderer, type Renderer } from "./renderer";
 import styles from "./Studio.module.css";
 
@@ -176,6 +176,8 @@ export function Studio({ connect }: { connect: (renderer: Renderer | null) => vo
   }, [ref, url, version, network, render]);
 
   const original = values["preview.mode"] === "original";
+  const brush = values[values["film.preset"] === "pouch" ? "brush.pouch" : "brush.mode"];
+  const tool = brushModes.find((mode) => mode === brush) ?? "pull";
   const radius = Number(values["film.radius"] ?? defaults.radius) / 100;
   useEffect(() => {
     if (frame.kind !== "ready") return;
@@ -274,9 +276,7 @@ export function Studio({ connect }: { connect: (renderer: Renderer | null) => vo
       return;
     }
     const start = point(e);
-    const tool = values["brush.mode"];
-    const mode =
-      e.shiftKey || tool === "smooth" ? "smooth" : tool === "twist" || tool === "crease" ? tool : "pull";
+    const mode = e.shiftKey ? "smooth" : tool;
     active.current = { pointer: e.pointerId, stroke: { start, end: start, radius, mode } };
     render();
   }
@@ -300,7 +300,7 @@ export function Studio({ connect }: { connect: (renderer: Renderer | null) => vo
       const size = 2 * radius * Math.min(width, height);
       Object.assign(ring.current.style, {
         display: original || compare.current || e.altKey || e.pointerType === "touch" ? "none" : "block",
-        borderStyle: e.shiftKey || values["brush.mode"] === "smooth" ? "dashed" : "solid",
+        borderStyle: e.shiftKey || tool === "smooth" ? "dashed" : "solid",
         left: x * 100 + "%",
         top: y * 100 + "%",
         width: size + "px",
@@ -346,6 +346,8 @@ export function Studio({ connect }: { connect: (renderer: Renderer | null) => vo
     active.current = null;
     if (
       stroke.mode === "smooth" ||
+      stroke.mode === "press" ||
+      stroke.mode === "lift" ||
       stroke.via?.length ||
       Math.hypot(stroke.start[0] - stroke.end[0], stroke.start[1] - stroke.end[1]) > 0.002
     ) {

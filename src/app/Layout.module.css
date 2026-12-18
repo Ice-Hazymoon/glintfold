@@ -1,5 +1,4 @@
 .root {
-  --docked: 0;
   --inset: 10px;
   --sheet-scale: 1;
   --pad-top: max(var(--inset), env(safe-area-inset-top));
@@ -29,7 +28,7 @@
 }
 .root div:has(> [data-panel-type="toolbar"]) {
   left: var(--tools-x, 50%);
-  bottom: calc(var(--tools-bottom, 0px) + var(--pad-bottom));
+  bottom: var(--pad-bottom);
 }
 .root [data-panel-id="properties"] {
   width: clamp(314px, 24vw, 360px);
@@ -108,6 +107,9 @@
   }
 }
 @media (pointer: coarse), (max-width: 740px) {
+  .root div:has(> [data-panel-type="toolbar"]) {
+    z-index: 25;
+  }
   .root [data-toolcraft-inspect-toolbar] button,
   .root [data-slot="properties-panel-header"] button {
     width: 36px;
@@ -123,9 +125,8 @@
     font-size: 16px;
   }
 }
-@media (max-width: 699px) and (orientation: portrait), (max-width: 590px) {
+@media (max-width: 740px) and (orientation: portrait), (max-width: 590px) {
   .root {
-    --docked: 1;
     --inset: 6px;
   }
   .root div:has(> [data-panel-type="controls"]) {
@@ -139,11 +140,21 @@
   }
   .root [data-panel-id="properties"] {
     width: 100%;
-    max-height: min(49dvh, 540px);
+    max-height: min(53dvh, 540px);
     border-radius: 16px;
   }
   .root div:has(> [data-panel-type="toolbar"]) {
-    bottom: calc(var(--tools-bottom, 0px) + 6px);
+    /* Reserve the handle only. The expanded sheet floats over the tools. */
+    bottom: calc(var(--pad-bottom) + 50px);
+  }
+  .root:has([data-slot="toolcraft-panel-content"]) div:has(> [data-panel-type="toolbar"]) {
+    visibility: hidden;
+  }
+  .root [data-slot="properties-panel-header"] {
+    cursor: pointer;
+  }
+  .root [data-slot="properties-panel-header"] button:last-child svg {
+    transform: rotate(180deg);
   }
   .root [data-toolcraft-inspect-toolbar] {
     max-width: 98vw;
@@ -190,7 +201,7 @@
 .root [data-toolcraft-control-target="film.shuffle"] button:last-child {
   color: var(--film-accent);
 }
-@media (max-width: 699px) and (orientation: portrait), (max-width: 590px) {
+@media (max-width: 740px) and (orientation: portrait), (max-width: 590px) {
   .root [data-toolcraft-control-target="preview.mode"] [data-slot="field-label"] {
     position: absolute;
     width: 1px;

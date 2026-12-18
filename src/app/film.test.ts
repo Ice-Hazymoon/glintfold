@@ -14,6 +14,7 @@ import {
   type Pull,
 } from "./film";
 
+import { creaseGrid } from "./packaging";
 import { creaseArcs, creasePath } from "./strokes";
 import { fitSheet, previewWindow } from "./view";
 
@@ -46,9 +47,94 @@ describe("Procedural material", () => {
     expect(getArt({ ...state.values, "preview.mode": "texture" }, [])).toBeNull();
     const sample = getArt({ ...state.values, "preview.mode": "split", "art.source": "seafood" }, []);
     expect(sample?.url).toBe("/samples/seafood.webp");
+    expect(getArt({ "art.source": "poster" }, [])?.url).toBe("/samples/poster.svg");
     expect(
       getArt({ ...state.values, "preview.mode": "wrapped", "art.source": "upload" }, []),
     ).toBeNull();
+  });
+});
+
+describe("Loose packaging", () => {
+  it("reproduces all folds for a given seed and keeps every cell within the GPU row", () => {
+    const { columns, rows, pixels } = creaseGrid(217);
+    expect(rows).toBe(32 * 32);
+    expect(pixels.every(Number.isFinite)).toBe(true);
+    const sizes = Array.from({ length: rows }, (_, i) => {
+      const start = i * columns * 4;
+      return 1 + 2 * pixels[start] + pixels[start + 1];
+    });
+    expect(Math.max(...sizes)).toBe(columns);
+    const again = creaseGrid(217);
+    expect(again.pixels.length).toBe(pixels.length);
+    expect(again.pixels.every((v, i) => v === pixels[i])).toBe(true);
+    expect(creaseGrid(218).pixels.some((v, i) => v !== pixels[i])).toBe(true);
+  });
+
+  it("keeps the same crossing and direction on either side of cell boundaries", () => {
+    const { columns, pixels } = creaseGrid(84);
+    const nodes = (cell: number) => {
+      const offset = cell * columns * 4;
+      const start = offset + 4 + 8 * pixels[offset];
+      return Array.from({ length: pixels[offset + 1] }, (_, i) =>
+        pixels.subarray(start + 4 * i, start + 4 * i + 4),
+      );
+    };
+    let shared = 0;
+    for (let cell = 0; cell < 1024; cell++) {
+      const col = cell % 32;
+      const row = Math.floor(cell / 32);
+      for (const [x, y, nx, ny] of nodes(cell)) {
+        const r = Math.hypot(nx, ny);
+        if (x + r > (col + 1) / 10) {
+          const adjacent = nodes(row * 32 + ((col + 1) % 32));
+          const shifted = x - (col === 31 ? 3.2 : 0);
+          expect(
+            adjacent.some(
+              ([u, v, a, b]) => Math.abs(u - shifted) < 1e-6 && v === y && a === nx && b === ny,
+            ),
+          ).toBe(true);
+          shared++;
+        }
+        if (y + r > (row + 1) / 10) {
+          const adjacent = nodes(((row + 1) % 32) * 32 + col);
+          const shifted = y - (row === 31 ? 3.2 : 0);
+          expect(
+            adjacent.some(
+              ([u, v, a, b]) => Math.abs(v - shifted) < 1e-6 && u === x && a === nx && b === ny,
+            ),
+          ).toBe(true);
+          shared++;
+        }
+      }
+    }
+    expect(shared).toBeGreaterThan(0);
+  });
+
+  it("continues folds across the periodic seam in the adjacent cell's coordinates", () => {
+    const { columns, pixels } = creaseGrid(217);
+    const spans = (cell: number) => {
+      const offset = cell * columns * 4;
+      return Array.from({ length: pixels[offset] }, (_, i) =>
+        pixels.subarray(offset + 4 + i * 8, offset + 12 + i * 8),
+      );
+    };
+    // Any spine crossing the left edge should be visible in the last column.
+    let crossings = 0;
+    for (let row = 0; row < 32; row++) {
+      const adjacent = spans(row * 32 + 31);
+      for (const [x, y, dx, dy] of spans(row * 32)) {
+        const t = -x / dx;
+        if (t > 0 && t < 1 && Math.floor((y + dy * t) * 10) === row) {
+          expect(
+            adjacent.some(
+              ([u, v, a, b]) => Math.abs(u - x - 3.2) < 1e-6 && v === y && a === dx && b === dy,
+            ),
+          ).toBe(true);
+          crossings++;
+        }
+      }
+    }
+    expect(crossings).toBeGreaterThan(0);
   });
 });
 
@@ -89,6 +175,10 @@ describe("Artwork geometry", () => {
 
 describe("Local sculpting", () => {
   const stroke: Pull = { start: [0.2, 0.5], end: [0.8, 0.5], radius: 0.18, mode: "pull" };
+  it("preserves the pressure order and single taps in saved strokes", () => {
+    const taps = ["press", "lift", "press"].map((mode) => ({ ...stroke, end: stroke.start, mode }));
+    expect(readPulls(taps)).toEqual(taps);
+  });
   it("ignores invalid settings and limits GPU input to the most recent strokes", () => {
     const last = { ...stroke, mode: "twist" };
     const valid = readPulls([

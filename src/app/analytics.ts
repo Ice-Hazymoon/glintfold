@@ -1,5 +1,5 @@
 import { lang } from "./i18n";
-import type { Pull } from "./film";
+import type { Pull, presets } from "./film";
 import { origin } from "./deployment.json";
 
 const id = String(import.meta.env.VITE_GA4_ID ?? "");
@@ -12,7 +12,7 @@ const production =
 
 type Choice = "yes" | "no";
 type Action =
-  | ["film_preset", "sleeve" | "stretch" | "crinkle" | "flow" | "twist" | "zip"]
+  | ["film_preset", (typeof presets)[number][0]]
   | ["film_source", "sample" | "device"]
   | ["film_sculpt", Pull["mode"]]
   | ["film_compare", "hold" | "split"]
