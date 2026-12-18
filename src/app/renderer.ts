@@ -173,7 +173,7 @@ export function makeRenderer(canvas: HTMLCanvasElement) {
   const image = slot(0);
 
   const aa = sampling(gl, small ? 1536 : 3072);
-  const thumbnailCache = new Map<string, HTMLCanvasElement>();
+  let thumbnailStrip: HTMLCanvasElement | null = null;
 
   let layoutSeed = -1,
     layoutPreset = -1;
@@ -183,6 +183,7 @@ export function makeRenderer(canvas: HTMLCanvasElement) {
     y = frame.crop?.y ?? 0,
     w = frame.crop?.width ?? frame.width,
     h = frame.crop?.height ?? frame.height,
+    thumbnailOffset?: number,
   ) {
     const { width, height, values, art, aspect } = frame;
     if (disposed || gl.isContextLost()) throw new Error(t("图形上下文已中断，请刷新页面。"));
@@ -253,6 +254,7 @@ export function makeRenderer(canvas: HTMLCanvasElement) {
     gl.uniform1i(u("PullCount"), strokes.update(values["film.pulls"], shape));
     const quality = !frame.exporting || mode === "original" ? "off" : values["film.aa"];
     aa.draw(w, h, quality, (scale, dx, dy, tw, th) => {
+      if (thumbnailOffset !== undefined) gl.viewport(thumbnailOffset, 0, width, height);
       gl.uniform2f(u("Resolution"), width * scale, height * scale);
       gl.uniform2f(u("Origin"), (x + dx) * scale, (y + dy) * scale);
       gl.uniform2f(u("Tile"), tw * scale, th * scale);
@@ -266,41 +268,48 @@ export function makeRenderer(canvas: HTMLCanvasElement) {
     previewLimit: Math.min(maxSize, limited ? 1440 : mobile ? 1920 : software ? 2048 : 2880),
     loadArt: image.load,
     thumbnails(targets: NodeListOf<HTMLCanvasElement>) {
-      try {
-        for (const target of targets) {
-          const { width, height } = target;
-          const key = target.dataset.preset!;
-          const saved = thumbnailCache.get(key);
-          if (saved) {
-            const context = target.getContext("2d");
-            context?.clearRect(0, 0, width, height);
-            context?.drawImage(saved, 0, 0);
-            continue;
-          }
-          draw({
-            width,
-            height,
-            aspect: width / height,
-            art: null,
-            values: {
-              "preview.mode": "texture",
-              "film.preset": target.dataset.preset,
-            },
+      if (!targets.length) return;
+      const { width, height } = targets[0];
+      const stripWidth = width * presets.length;
+      if (!thumbnailStrip || thumbnailStrip.width !== stripWidth || thumbnailStrip.height !== height) {
+        // Queue all six viewports before copying back to a single 2D surface.
+        // Subtract each viewport's left edge from gl_FragCoord in uOrigin.
+        const strip = document.createElement("canvas");
+        strip.width = stripWidth;
+        strip.height = height;
+        const context = strip.getContext("2d");
+        if (!context) return;
+        try {
+          presets.forEach(([key], index) => {
+            const offset = width * index;
+            draw(
+              {
+                width,
+                height,
+                aspect: width / height,
+                art: null,
+                values: { "preview.mode": "texture", "film.preset": key },
+              },
+              -offset,
+              0,
+              stripWidth,
+              height,
+              offset,
+            );
           });
-          const context = target.getContext("2d");
-          if (context) {
-            context.clearRect(0, 0, width, height);
-            context.drawImage(canvas, 0, 0);
-            const saved = document.createElement("canvas");
-            saved.width = width;
-            saved.height = height;
-            saved.getContext("2d")?.drawImage(target, 0, 0);
-            thumbnailCache.set(key, saved);
-          }
+          context.drawImage(canvas, 0, 0);
+          thumbnailStrip = strip;
+        } finally {
+          if (preview) draw(preview);
+          else gl.clear(gl.COLOR_BUFFER_BIT);
         }
-      } finally {
-        if (preview) draw(preview);
-        else gl.clear(gl.COLOR_BUFFER_BIT);
+      }
+      for (const target of targets) {
+        const index = presets.findIndex(([key]) => key === target.dataset.preset);
+        const context = target.getContext("2d");
+        if (index < 0 || !context) continue;
+        context.clearRect(0, 0, width, height);
+        context.drawImage(thumbnailStrip, index * width, 0, width, height, 0, 0, width, height);
       }
     },
     preview(frame: Frame) {
@@ -363,7 +372,7 @@ export function makeRenderer(canvas: HTMLCanvasElement) {
     dispose() {
       disposed = true;
       textures.forEach((texture) => gl.deleteTexture(texture));
-      thumbnailCache.clear();
+      thumbnailStrip = null;
       aa.dispose();
       strokes.dispose();
       gl.deleteProgram(program);

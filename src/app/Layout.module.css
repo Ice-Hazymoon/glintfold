@@ -210,3 +210,12 @@
     max-height: max(160px, 50dvh);
   }
 }
+.root [data-panel-id="properties"] button[data-control-section-help] {
+  min-width: 26px;
+  min-height: 26px;
+}
+@media (pointer: coarse), (max-width: 740px) {
+  .root [data-panel-id="properties"] button[data-control-section-help] {
+    min-width: 34px;
+  }
+}
