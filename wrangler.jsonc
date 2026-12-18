@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "glintfold",
+  "main": "server/worker.mjs",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "glintfold.z.tools", "custom_domain": true }],
+  "assets": { "directory": "./dist", "html_handling": "none" }
+}

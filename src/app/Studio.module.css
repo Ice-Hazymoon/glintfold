@@ -1,0 +1,208 @@
+.surface {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+  overflow: hidden;
+}
+.canvas {
+  position: absolute;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: crosshair;
+}
+.canvas[data-original="true"] {
+  cursor: default;
+}
+.ring {
+  display: none;
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  border: 1px solid #ffffff80;
+  box-shadow: 0 0 0 1px #0005;
+}
+.error {
+  position: absolute;
+  inset: 50% 6% auto;
+  transform: translateY(-50%);
+  max-height: 94%;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+  background-color: var(--background);
+  padding: 2%;
+  color: var(--foreground);
+  text-align: center;
+}
+.canvas[data-split="true"] {
+  cursor: ew-resize;
+}
+.divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  pointer-events: none;
+  background: white;
+  box-shadow: 0 0 3px #0008;
+}
+.divider span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  border-radius: 100%;
+  background: #fff;
+  box-shadow: 0 1px 10px #0004;
+  color: #111;
+  text-align: center;
+  font:
+    600 18px/32px Inter,
+    sans-serif;
+}
+
+.gallery {
+  width: 100%;
+  min-width: 0;
+}
+.grid {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px 7px;
+  padding: 1px;
+}
+.grid .tile {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  padding: 0;
+  gap: 5px;
+  background: none;
+  font-weight: 450;
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.tile canvas {
+  pointer-events: none;
+  aspect-ratio: 4/3;
+  width: 100%;
+  display: block;
+  border-radius: 6px;
+  background: #000;
+  outline: 1px solid #80808040;
+  transition: outline-color 0.12s;
+}
+.tile:is(:hover, [aria-pressed="true"]) {
+  color: var(--foreground);
+}
+.tile:hover canvas {
+  outline: 1px solid currentColor;
+}
+.tile[aria-pressed="true"] canvas {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+.examples {
+  display: grid;
+  gap: 7px;
+  font-size: 12px;
+  width: 100%;
+}
+.examples > span {
+  color: var(--muted-foreground);
+}
+.examples > div {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.examples button {
+  height: 26px;
+  padding: 0 4px;
+  font-size: 12px;
+}
+.examples [aria-pressed="true"] {
+  background: var(--foreground);
+  color: var(--background);
+}
+.light {
+  position: absolute;
+  pointer-events: none;
+  left: 50%;
+  top: 50%;
+  width: 108px;
+  transform-origin: left center;
+  color: white;
+  border-bottom: 1px solid white;
+  text-align: center;
+  font:
+    500 12px/22px Inter,
+    sans-serif;
+  text-shadow: 0 0 6px #000;
+  filter: drop-shadow(0 1px 2px #0009);
+}
+.light::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  right: -5px;
+  border: 2px solid white;
+  background: #ffcc6b;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+.tile[aria-pressed="true"] canvas {
+  outline-color: var(--film-accent);
+}
+.tile[aria-pressed="true"] span {
+  color: var(--film-accent);
+}
+.examples button {
+  font-size: clamp(11px, 0.9vw, 12px);
+  height: 30px;
+}
+.examples [aria-pressed="true"] {
+  background: var(--film-accent);
+  color: var(--film-ink);
+}
+@media (pointer: coarse) {
+  .examples button {
+    height: 36px;
+  }
+}
+.touchHint {
+  display: none;
+}
+@media (pointer: coarse) {
+  .touchHint {
+    display: inline;
+    float: right;
+    font-size: 11px;
+  }
+}
+@media (max-width: 699px) and (orientation: portrait), (max-width: 590px) {
+  .grid {
+    display: flex;
+    overflow-x: auto;
+    padding: 4px 3px;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    touch-action: auto;
+  }
+  .grid .tile {
+    width: clamp(73px, 20vw, 103px);
+    scroll-snap-align: start;
+  }
+  .grid .tile canvas {
+    aspect-ratio: 1.9;
+    object-fit: cover;
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Glintfold",
+  "short_name": "Glintfold",
+  "id": "/",
+  "description": "Design plastic film textures and export transparent overlays.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#090a0b",
+  "background_color": "#090a0b",
+  "categories": ["graphics", "photo", "productivity"],
+  "icons": [
+    {"src":"/icons/icon-192.png","type":"image/png","sizes":"192x192","purpose":"any"},
+    {"src":"/icons/icon-512.png","type":"image/png","sizes":"512x512","purpose":"any"},
+    {"src":"/icons/maskable.png","type":"image/png","sizes":"512x512","purpose":"maskable"}
+  ]
+}

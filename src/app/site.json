@@ -1,0 +1,58 @@
+{
+  "en": {
+    "language": "en",
+    "region": "en_US",
+    "title": "Glintfold — Plastic Wrap & Texture Generator",
+    "description": "Make realistic plastic wrap, crinkled film and zip bag effects in your browser. Shape folds on photos and export images or transparent PNG overlays up to 8K.",
+    "heading": "Plastic wrap texture generator",
+    "noscript": "Enable JavaScript and WebGL 2 to open the editor.",
+    "steps": [
+      "Choose a preset or randomize the folds. Try a sample, or open a photo on your device.",
+      "Drag to stretch, twist or crease the film. Hold B to compare the original.",
+      "Export the wrapped photo or save only the reflections and shadows as a transparent PNG."
+    ],
+    "label": "English"
+  },
+  "zh": {
+    "language": "zh-CN",
+    "region": "zh_CN",
+    "title": "Glintfold — 在线塑料膜纹理生成器与照片覆膜工具",
+    "description": "在线模拟保鲜膜、揉皱薄膜和自封袋。用鼠标或手指塑造褶皱、调整光照，对比照片覆膜前后效果，导出最高 8K 的成品图或独立透明 PNG 膜层。",
+    "heading": "在线塑料膜纹理生成器",
+    "noscript": "请启用 JavaScript 与 WebGL 2 打开编辑器。",
+    "steps": [
+      "选择预设或随机生成褶皱。可以使用示例，也可以打开设备上的照片。",
+      "拖动来拉伸、扭转或压出折痕，按住 B 查看原图。",
+      "导出覆膜成品，或将反光和阴影单独保存为透明 PNG。"
+    ],
+    "label": "简体中文"
+  },
+  "ja": {
+    "language": "ja",
+    "region": "ja_JP",
+    "title": "Glintfold — フィルム質感ジェネレーター・写真加工",
+    "description": "ラップや透明フィルム、ジップ袋の質感をブラウザで作成。指やマウスでしわと光を調整し、加工した写真や透明PNGの反射レイヤーを最大8Kで書き出せます。",
+    "heading": "フィルム質感ジェネレーター",
+    "noscript": "エディターを開くには JavaScript と WebGL 2 を有効にしてください。",
+    "steps": [
+      "プリセットを選ぶか、しわをランダムに生成します。サンプルや端末の写真を使用できます。",
+      "ドラッグでフィルムを引き伸ばしたり、ねじったり、折り目を付けたりします。B キーを長押しすると元画像を確認できます。",
+      "加工した写真を書き出すか、反射と影だけを透明 PNG として保存します。"
+    ],
+    "label": "日本語"
+  },
+  "es": {
+    "language": "es",
+    "region": "es_ES",
+    "title": "Glintfold — Generador de texturas de plástico",
+    "description": "Simula film transparente, arrugas y bolsas con cierre en tus fotos. Modela pliegues y reflejos y exporta la imagen o una capa PNG transparente hasta en 8K.",
+    "heading": "Generador de texturas de plástico",
+    "noscript": "Activa JavaScript y WebGL 2 para abrir el editor.",
+    "steps": [
+      "Elige un acabado o genera pliegues al azar. Prueba un ejemplo o abre una foto de tu dispositivo.",
+      "Arrastra para estirar, torcer o plegar la película. Mantén B para ver el original.",
+      "Exporta la foto con el efecto o guarda solo los reflejos y las sombras como PNG transparente."
+    ],
+    "label": "Español"
+  }
+}
