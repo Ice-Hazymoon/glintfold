@@ -66,14 +66,48 @@
 .root [data-slot="toolcraft-panel-content"] > section {
   flex-shrink: 0;
 }
+.root [data-control-section-title-button] {
+  flex: 1;
+}
+/* The panel already has a title and reset. Retain a way to reopen
+   the main controls if a saved workspace had collapsed them. */
+.root
+  [data-toolcraft-controls-section-anchor$="-film"][data-collapsed="false"]
+  [data-slot="control-section-header"] {
+  display: none;
+}
+/* Keep workspace presets with canvas settings instead of above the export buttons. */
 .root [data-toolcraft-controls-section-anchor$="runtime.defaults"] {
-  order: 5;
+  order: 2;
+}
+.root
+  [data-slot="toolcraft-panel-content"]:has(
+    [data-toolcraft-controls-section-anchor$="runtime.setup"][data-collapsed="true"]
+  )
+  [data-toolcraft-controls-section-anchor$="runtime.defaults"],
+.root
+  [data-toolcraft-controls-section-anchor][data-collapsed="true"]
+  [data-control-section-reset-button],
+.root [data-control-item-compound-context]:has(> [data-toolcraft-control-target]:empty),
+.root
+  [data-control-list]:has([data-source]:not([data-source="upload"]))
+  [data-control-item-compound-context]:has(> [data-toolcraft-control-target="art.image"]),
+.root [data-slot="file-upload-empty-activation"] p span + span {
+  display: none;
 }
 .root [data-toolcraft-controls-section-anchor$="runtime.setup"] {
   order: 1;
 }
 .root [data-toolcraft-controls-section-anchor$="runtime.image-export"] {
-  order: 2;
+  order: 3;
+}
+/* The full image is already on the canvas. Keep the replacement target compact. */
+.root [data-slot="file-upload-preview-frame"] {
+  height: 60px;
+}
+.root [data-slot="file-upload-single-preview"] img {
+  max-width: 60px;
+  max-height: 60px;
 }
 .root [data-toolcraft-control-id="footer"] button:last-child {
   color: var(--film-ink);
@@ -85,9 +119,6 @@
 }
 .root [data-toolcraft-control-id="footer"] button {
   height: 36px;
-}
-.root [data-toolcraft-control-target="brush.mode"] [aria-pressed="true"] {
-  color: var(--film-accent);
 }
 @media (max-width: 970px) {
   .root {
@@ -142,6 +173,7 @@
     width: 100%;
     max-height: min(53dvh, 540px);
     border-radius: 16px;
+    background-color: color-mix(in srgb, var(--background) 94%, transparent);
   }
   .root div:has(> [data-panel-type="toolbar"]) {
     /* Reserve the handle only. The expanded sheet floats over the tools. */
@@ -180,7 +212,7 @@
   color: color-mix(in srgb, var(--foreground) 72%, transparent);
 }
 .root [data-toolcraft-control-target="brush.mode"] [aria-pressed="true"],
-.root [data-toolcraft-control-target="preview.mode"] [aria-pressed="true"] {
+.root [data-toolcraft-control-target="preview.mode"] [aria-selected="true"] {
   background: color-mix(in srgb, var(--film-accent) 13%, var(--background));
   color: var(--film-accent);
 }
@@ -195,38 +227,33 @@
 .root [data-slot="template-field-label-text"] {
   opacity: 1;
 }
-.root [data-toolcraft-control-id="shuffle"] button {
-  min-height: 32px;
+.root [data-toolcraft-control-target="brush.mode"] [data-slot="field-label"] {
+  display: none;
 }
-.root [data-toolcraft-control-target="film.shuffle"] button:last-child {
-  color: var(--film-accent);
+.root [data-toolcraft-controls-section-anchor$="-film"] [data-control-list] {
+  padding-block: 12px 16px;
+  row-gap: 13px;
+}
+.root [data-toolcraft-control-id="footer"] [data-slot="panel-actions"] {
+  grid-template-columns: 36px 1fr 1fr;
+  gap: 6px;
+}
+.root [data-toolcraft-control-id="footer"] button {
+  grid-column: auto;
+  padding-inline: 4px;
+}
+.root [data-toolcraft-control-id="footer"] button:first-child {
+  font-size: 0;
+  gap: 0;
 }
 @media (max-width: 740px) and (orientation: portrait), (max-width: 590px) {
-  .root [data-toolcraft-control-target="preview.mode"] [data-slot="field-label"] {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    clip-path: inset(50%);
-    overflow: hidden;
-  }
   .root [data-toolcraft-controls-section-anchor$="-film"] [data-control-list] {
-    row-gap: 10px;
-  }
-  .root [data-panel-id="properties"] {
-    width: 100%;
+    row-gap: 8px;
   }
 }
 @media (max-width: 590px) and (max-height: 510px) {
   .root [data-panel-id="properties"] {
+    width: 100%;
     max-height: max(160px, 50dvh);
-  }
-}
-.root [data-panel-id="properties"] button[data-control-section-help] {
-  min-width: 26px;
-  min-height: 26px;
-}
-@media (pointer: coarse), (max-width: 740px) {
-  .root [data-panel-id="properties"] button[data-control-section-help] {
-    min-width: 34px;
   }
 }

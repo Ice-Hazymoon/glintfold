@@ -3,7 +3,16 @@ import { t } from "./i18n";
 import { strokeBuffer } from "./strokes";
 import { sampling } from "./sampling";
 import type { ToolcraftProductExportFrameContext } from "@/toolcraft/runtime";
-import { defaults, fittedImage, foldPattern, getArt, presets, type Art, type Values } from "./film";
+import {
+  defaults,
+  fittedImage,
+  foldPattern,
+  getArt,
+  presets,
+  splitPercent,
+  type Art,
+  type Values,
+} from "./film";
 import { packagingBuffer } from "./packaging";
 import plastic from "./plastic.frag?raw";
 import packaging from "./packaging.glsl?raw";
@@ -222,7 +231,7 @@ export function makeRenderer(canvas: HTMLCanvasElement) {
     gl.uniform1f(u("Rotation"), angle * RAD);
     gl.uniform1i(u("Layer"), frame.layer ? 1 : 0);
     gl.uniform1i(u("Mode"), mode === "texture" ? 1 : mode === "original" ? 2 : 0);
-    gl.uniform1f(u("Split"), mode === "split" ? Number(values["preview.split"] ?? 50) / 100 : 1);
+    gl.uniform1f(u("Split"), mode === "split" ? splitPercent(values["preview.split"]) / 100 : 1);
     gl.uniform1i(u("Preset"), preset);
     const seed = param("seed");
     if (values["film.preset"] === "pouch") {

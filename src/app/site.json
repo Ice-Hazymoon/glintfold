@@ -13,7 +13,6 @@
     ],
     "label": "English",
     "guide": "Quick start & common questions",
-    "source": "Source on GitHub",
     "imageAlt": "Glintfold plastic wrap editor with glossy folds around a lime green panel",
     "faq": [
       [
@@ -44,12 +43,11 @@
     ],
     "label": "简体中文",
     "guide": "快速上手与常见问题",
-    "source": "在 GitHub 查看源码",
     "imageAlt": "Glintfold 塑料膜纹理工具，透明褶皱包裹着荧光绿色板材",
     "faq": [
       [
         "怎样只导出透明塑料膜？",
-        "点击「导出透明膜 PNG」，保留高光、阴影和封边。要保留折射造成的底图变形，请导出完整的覆膜图片。"
+        "点击「透明膜 PNG」，保留高光、阴影和封边。要保留折射造成的底图变形，请导出完整的覆膜图片。"
       ],
       [
         "包装袋和自封袋怎么选？",
@@ -75,7 +73,6 @@
     ],
     "label": "日本語",
     "guide": "使い方とよくある質問",
-    "source": "GitHub でソースを見る",
     "imageAlt": "透明フィルムで黄緑色のパネルを包んだ Glintfold のカバー",
     "faq": [
       [
@@ -106,7 +103,6 @@
     ],
     "label": "Español",
     "guide": "Guía rápida y preguntas frecuentes",
-    "source": "Código en GitHub",
     "imageAlt": "Plástico transparente con pliegues sobre un panel verde lima en Glintfold",
     "faq": [
       [

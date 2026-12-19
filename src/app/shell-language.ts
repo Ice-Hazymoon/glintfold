@@ -21,12 +21,6 @@ const words: Record<string, [string, string, string]> = {
   "Aspect ratio": ["宽高比", "縦横比", "Proporción"],
   "Canvas width": ["画布宽度", "幅", "Ancho"],
   "Canvas height": ["画布高度", "高さ", "Alto"],
-  "Resolution scale": ["预览倍率上限", "プレビュー倍率", "Escala de vista"],
-  "Increases raster canvas backing resolution without changing the visible output size.": [
-    "调整预览采样倍率上限，不影响导出尺寸。",
-    "書き出しサイズを変えずにプレビュー倍率を調整。",
-    "Ajusta la escala de vista sin cambiar el tamaño de exportación.",
-  ],
   "Copy PNG": ["复制 PNG", "PNG をコピー", "Copiar PNG"],
   "Export PNG": ["导出 PNG", "PNG を保存", "Exportar PNG"],
   "Export JPG": ["导出 JPG", "JPG を保存", "Exportar JPG"],

@@ -134,7 +134,7 @@ export function renderPage(template, lang, base = origin) {
         "</section>",
     )
     .replace(/(<nav[^>]*>).*?<\/nav>/, "$1" + links + "</nav>")
-    .replace(/<noscript>.*?<\/noscript>/, "<noscript>" + escape(meta.noscript) + "</noscript>");
+    .replace(/<p data-noscript>.*?<\/p>/, "<p data-noscript>" + escape(meta.noscript) + "</p>");
 }
 
 export function respond(request, template) {

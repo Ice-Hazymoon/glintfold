@@ -11,7 +11,7 @@ import {
   useToolcraftSelector,
   useToolcraftViewportInteractionActive,
 } from "@/toolcraft/runtime/react";
-import { brushModes, defaults, extendStroke, getArt, readPulls, type Pull } from "./film";
+import { brushModes, defaults, extendStroke, getArt, readPulls, splitPercent, type Pull } from "./film";
 import { makeRenderer, type Renderer } from "./renderer";
 import styles from "./Studio.module.css";
 
@@ -43,7 +43,7 @@ export function Studio({ connect }: { connect: (renderer: Renderer | null) => vo
   const divider = useRef<HTMLDivElement>(null);
   const splitAt = useRef<number | null>(null);
   const split = values["preview.mode"] === "split";
-  const cut = Number(values["preview.split"] ?? 50);
+  const cut = splitPercent(values["preview.split"]);
   const compare = useRef(false);
   const pressed = useRef(false);
   const draft = useRef(false);
@@ -251,7 +251,16 @@ export function Studio({ connect }: { connect: (renderer: Renderer | null) => vo
   }, [assets, frame, moving, values, zoom, worldRect, render, version, split, cut]);
 
   function splitPosition(e: CanvasEvent) {
-    return Math.min(99, Math.max(1, Math.round(point(e)[0] * 100)));
+    return splitPercent(point(e)[0] * 100);
+  }
+  function commitSplit(value: number) {
+    track("film_compare", "split");
+    dispatch({
+      type: "controls.setValue",
+      target: "preview.split",
+      value: splitPercent(value),
+      label: t("调整分界线"),
+    });
   }
   function lightPosition(e: CanvasEvent) {
     const rect = e.currentTarget.parentElement!.getBoundingClientRect();
@@ -265,7 +274,6 @@ export function Studio({ connect }: { connect: (renderer: Renderer | null) => vo
     e.currentTarget.setPointerCapture(e.pointerId);
     if (split) {
       splitAt.current = splitPosition(e);
-      track("film_compare", "split");
       render();
       return;
     }
@@ -332,12 +340,7 @@ export function Studio({ connect }: { connect: (renderer: Renderer | null) => vo
     }
     if (splitAt.current !== null && e.isPrimary) {
       splitAt.current = null;
-      dispatch({
-        type: "controls.setValue",
-        target: "preview.split",
-        value: splitPosition(e),
-        label: t("调整分界线"),
-      });
+      commitSplit(splitPosition(e));
       render();
       return;
     }
@@ -359,13 +362,23 @@ export function Studio({ connect }: { connect: (renderer: Renderer | null) => vo
   }
   return (
     <div className={styles.surface}>
-      <Quick canCompare={canCompare} split={split} onCompare={showOriginal} />
+      <Quick canCompare={canCompare} onCompare={showOriginal} />
       <canvas
         ref={canvas}
         className={styles.canvas}
         data-original={original}
         data-split={split}
-        aria-label={t("塑料膜预览。拖动塑形，按住 Shift 抚平，按住 Alt 拖动打光，按住 B 对照原图。")}
+        aria-label={t("塑料膜预览")}
+        onDropCapture={(event) => {
+          if (values["preview.mode"] === "texture" || values["art.source"] === "upload") return;
+          if (event.dataTransfer.files[0]?.type.startsWith("image/")) {
+            dispatch({
+              type: "controls.apply",
+              label: t("上传底图"),
+              values: { "art.source": "upload" },
+            });
+          }
+        }}
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}
@@ -381,7 +394,28 @@ export function Studio({ connect }: { connect: (renderer: Renderer | null) => vo
         <div
           ref={divider}
           className={styles.divider}
-          aria-hidden="true"
+          role="slider"
+          tabIndex={0}
+          aria-label={t("调整分界线")}
+          aria-valuemin={1}
+          aria-valuemax={99}
+          aria-valuenow={cut}
+          aria-valuetext={cut + "%"}
+          onKeyDown={(e) => {
+            const step = e.shiftKey ? 10 : 1;
+            const positions: Record<string, number> = {
+              ArrowLeft: cut - step,
+              ArrowDown: cut - step,
+              ArrowRight: cut + step,
+              ArrowUp: cut + step,
+              Home: 1,
+              End: 99,
+            };
+            if (!Object.hasOwn(positions, e.key)) return;
+            e.preventDefault();
+            e.stopPropagation();
+            commitSplit(positions[e.key]);
+          }}
           style={{ left: cut + "%", transform: "scale(" + 100 / zoom + ", 1)" }}
         >
           <span style={{ transform: "translate(-50%, -50%) scaleY(" + 100 / zoom + ")" }}>‹ ›</span>

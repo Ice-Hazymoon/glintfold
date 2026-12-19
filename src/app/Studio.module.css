@@ -67,111 +67,102 @@
     sans-serif;
 }
 
-.gallery {
-  width: 100%;
-  min-width: 0;
+.divider:focus-visible span {
+  outline: 3px solid #1d1f17;
+  box-shadow: 0 0 0 5px #dcff52;
 }
 .grid {
   display: grid;
   width: 100%;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 9px 7px;
-  padding: 1px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px 8px;
+  padding: 2px;
 }
 .grid .tile {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   height: auto;
   padding: 0;
   gap: 5px;
   background: none;
-  font-weight: 450;
+  border: 0;
+  box-shadow: none;
   font-size: 11px;
+  font-weight: 450;
   color: var(--muted-foreground);
 }
-@media (min-width: 741px), (min-width: 591px) and (orientation: landscape) {
-  .grid .tile[data-material="pouch"] {
-    grid-column: 1 / -1;
-    position: relative;
-  }
-  .grid .tile[data-material="pouch"] canvas {
-    height: 43px;
-    object-fit: cover;
-  }
-  .grid .tile[data-material="pouch"] span {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    padding-left: 12px;
-    color: white;
-    background: linear-gradient(90deg, #090909ee, #09090988 27%, transparent 66%);
-    font-size: 12px;
-    font-weight: 540;
-    border-radius: 6px;
-  }
-  .grid .tile[data-material="pouch"][aria-pressed="true"] span {
-    color: var(--film-accent);
-  }
-}
-.tile canvas {
+.tile canvas,
+.tile .random {
   pointer-events: none;
-  aspect-ratio: 4/3;
   width: 100%;
-  display: block;
+  aspect-ratio: 1.65;
+  object-fit: cover;
   border-radius: 6px;
-  background: #000;
-  outline: 1px solid #80808040;
-  transition: outline-color 0.12s;
+  background: #050505;
+  outline: 1px solid color-mix(in srgb, var(--foreground) 15%, transparent);
 }
-.tile:is(:hover, [aria-pressed="true"]) {
+.tile .random {
+  display: grid;
+  place-items: center;
+  background: var(--muted);
+}
+.tile:hover {
   color: var(--foreground);
 }
-.tile:hover canvas {
-  outline: 1px solid currentColor;
+.tile:hover :is(canvas, .random) {
+  outline-color: currentColor;
+}
+.tile[aria-pressed="true"] {
+  color: var(--film-accent);
 }
 .tile[aria-pressed="true"] canvas {
-  outline: 2px solid currentColor;
+  outline: 2px solid var(--film-accent);
   outline-offset: 1px;
 }
-.tools {
+.tools,
+.examples {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   width: 100%;
 }
-.tools button {
-  height: 30px;
-  font-size: 12px;
-  padding: 0 2px;
-  gap: 5px;
+.tools {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-.tools button[aria-pressed="true"] {
+.examples {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.tools button,
+.examples button {
+  height: 30px;
+  font-size: clamp(11px, 0.85vw, 12px);
+  min-width: 0;
+  padding-inline: 1px;
+  gap: 4px;
+}
+.tools button[aria-pressed="true"],
+.examples button[aria-pressed="true"] {
   color: var(--film-accent);
   background: color-mix(in srgb, var(--film-accent) 13%, var(--background));
 }
-.examples {
-  display: grid;
-  gap: 7px;
-  font-size: 12px;
-  width: 100%;
+@media (max-width: 970px) {
+  .grid .tile {
+    font-size: 10px;
+  }
 }
-.examples > span {
-  color: var(--muted-foreground);
-}
-.examples > div {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 4px;
-}
-.examples button {
-  height: 26px;
-  padding: 0 4px;
-  font-size: 12px;
-}
-.examples [aria-pressed="true"] {
-  background: var(--foreground);
-  color: var(--background);
+@media (max-width: 740px) and (orientation: portrait), (max-width: 590px) {
+  .grid {
+    gap: 6px 8px;
+  }
+  .grid .tile {
+    font-size: 11px;
+    gap: 3px;
+  }
+  .tile canvas,
+  .tile .random {
+    aspect-ratio: 2.1;
+    max-height: 48px;
+  }
 }
 .light {
   position: absolute;
@@ -199,53 +190,4 @@
   width: 11px;
   height: 11px;
   border-radius: 50%;
-}
-.tile[aria-pressed="true"] canvas {
-  outline-color: var(--film-accent);
-}
-.tile[aria-pressed="true"] span {
-  color: var(--film-accent);
-}
-.examples button {
-  font-size: clamp(10px, 0.82vw, 12px);
-  min-width: 0;
-  padding-inline: 1px;
-  height: 30px;
-}
-.examples [aria-pressed="true"] {
-  background: var(--film-accent);
-  color: var(--film-ink);
-}
-@media (pointer: coarse) {
-  .examples button {
-    height: 36px;
-  }
-}
-.touchHint {
-  display: none;
-}
-@media (pointer: coarse) {
-  .touchHint {
-    display: inline;
-    float: right;
-    font-size: 11px;
-  }
-}
-@media (max-width: 740px) and (orientation: portrait), (max-width: 590px) {
-  .grid {
-    display: flex;
-    overflow-x: auto;
-    padding: 4px 3px;
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
-    touch-action: auto;
-  }
-  .grid .tile {
-    width: clamp(73px, 20vw, 103px);
-    scroll-snap-align: start;
-  }
-  .grid .tile canvas {
-    aspect-ratio: 1.9;
-    object-fit: cover;
-  }
 }

@@ -15,11 +15,11 @@ The Worker renders the localized heading, instructions, links and search metadat
 
 Serve `/sw.js` from a stable path with revalidation enabled. Only fingerprinted assets receive immutable caching. Each build stamps the documents and worker with the same content hash. A new cache must finish installing before the editor offers a reload. HTML uses the network first with a cached language fallback. The offline shell includes the four language routes. Sample images are cached on demand.
 
-Open tabs check for updates on reconnect, when returning to the foreground and every 15 minutes while visible. A user can defer a reload and apply it from the language menu later. Updating one tab never forces the other tabs to reload.
+Open tabs check for updates on reconnect, when returning to the foreground and every 15 minutes while visible. A user can defer a reload and apply it later using the refresh icon. Updating one tab never forces the other tabs to reload.
 
 ## Usage metrics
 
-Google Analytics runs by default only on the configured production origin. Visitors can disable it in the language menu. Existing opt-outs are respected. The app records a page view, selected presets, sample or device source, first use of each brush and comparison mode, randomization, completed export renders and supported installation events. A completed render does not confirm a file was saved. See [analytics.ts](../src/app/analytics.ts) for the event schema.
+Google Analytics runs by default only on the configured production origin. Existing opt-outs are respected. The app records a page view, selected presets, sample or device source, first use of each brush and comparison mode, randomization, completed export renders and supported installation events. A completed render does not confirm a file was saved. See [analytics.ts](../src/app/analytics.ts) for the event schema.
 
 ## Checks
 

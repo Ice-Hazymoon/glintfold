@@ -64,7 +64,11 @@ try {
   });
   await button(second, "稍后").click();
   assert.equal(await version(second), old);
-  await button(second, "语言").click();
+  // Older builds kept the deferred update action in the language popover.
+  if (previous && !(await button(second, "刷新更新").isVisible())) {
+    await button(second, "语言").click();
+  }
+  await button(second, "刷新更新").waitFor();
   await button(second, "刷新更新").click();
   const ready = async (p) => {
     await p.waitForSelector('html[data-release="' + current + '"]');

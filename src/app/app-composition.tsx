@@ -1,12 +1,19 @@
-import { Guide } from "./Guide";
 import { track } from "./analytics";
 import { t } from "./i18n";
 import { exportToolcraftImageArtifact } from "@/toolcraft/runtime/export/image-artifact-export";
 import { composeToolcraftApp } from "@/toolcraft/runtime/react";
 import { Actions, Button } from "@/toolcraft/ui";
-import { ArrowDownToLine, ArrowUpFromLine, Eraser, MoveUpRight, Spline, Tornado } from "lucide-react";
-import { appSchema, bagBrush, gallery, sources, strokeList } from "./app-schema";
-import { MAX_PULLS, presets, readPulls, samples, sceneRect } from "./film";
+import {
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  Eraser,
+  MoveUpRight,
+  Shuffle,
+  Spline,
+  Tornado,
+} from "lucide-react";
+import { appSchema, bagBrush, canvasSplit, gallery, sources, strokeList } from "./app-schema";
+import { presets, readPulls, samples, sceneRect } from "./film";
 import styles from "./Studio.module.css";
 import type { Renderer } from "./renderer";
 import { Studio } from "./Studio";
@@ -39,13 +46,31 @@ function registerGrid(element: HTMLDivElement | null) {
 export const appComposition = composeToolcraftApp(appSchema, {
   controls: {
     renderers: {
+      [canvasSplit]: () => null,
       [sources]: ({ value, state, dispatch }) => {
-        const pure = state.values["preview.mode"] === "texture";
         function choose(id: string) {
           const sample = samples.find((item) => item.id === id);
           track("film_source", sample ? "sample" : "device");
           const label = sample ? t("示例") + " · " + t(sample.title) : t("上传底图");
-          const values = { "art.source": id, ...(pure ? { "preview.mode": "wrapped" } : {}) };
+          const values = { "art.source": id };
+          // Open the existing Toolcraft picker directly. Cancelling must leave
+          // the current sample and its history untouched.
+          if (!sample && !state.mediaAssets.some((asset) => asset.assetKind === "image")) {
+            const picker = document.querySelector<HTMLInputElement>(
+              '[data-toolcraft-control-target="art.image"] [data-slot="file-upload-input"]',
+            );
+            if (picker) {
+              const pending = new AbortController();
+              const selected = () => {
+                pending.abort();
+                if (picker.files?.length) dispatch({ type: "controls.apply", label, values });
+              };
+              picker.addEventListener("change", selected, { signal: pending.signal });
+              picker.addEventListener("cancel", () => pending.abort(), { signal: pending.signal });
+              picker.click();
+              return;
+            }
+          }
           const { width, height } = state.canvas.size;
           if (!sample || Math.abs(width / height - sample.width / sample.height) < 0.001) {
             dispatch({ type: "controls.apply", label, values });
@@ -72,35 +97,29 @@ export const appComposition = composeToolcraftApp(appSchema, {
           });
         }
         return (
-          <div className={styles.examples}>
-            <span>
-              {t(pure ? "试用示例底图" : "底图")}
-              <small className={styles.touchHint}>{t("双指缩放与移动")}</small>
-            </span>
-            <div role="group" aria-label={t("底图")}>
-              {[...samples, { id: "upload", title: "上传" }].map(({ id, title }) => (
-                <Button
-                  key={id}
-                  type="button"
-                  variant="secondary"
-                  onClick={() => choose(id)}
-                  aria-pressed={!pure && value === id}
-                  aria-label={t(title)}
-                >
-                  {t(title)}
-                </Button>
-              ))}
-            </div>
+          <div
+            className={styles.examples}
+            data-source={String(value)}
+            role="group"
+            aria-label={t("底图")}
+          >
+            {[...samples, { id: "upload", title: "上传" }].map(({ id, title }) => (
+              <Button
+                key={id}
+                type="button"
+                variant="secondary"
+                onClick={() => choose(id)}
+                aria-pressed={value === id}
+                aria-label={t(title)}
+              >
+                {t(title)}
+              </Button>
+            ))}
           </div>
         );
       },
       [bagBrush]: ({ value, setValue }) => (
-        <div
-          className={styles.tools}
-          role="group"
-          aria-label={t("画布工具")}
-          title={t("压贴让底图变清晰，鼓起让它逐渐虚化。")}
-        >
+        <div className={styles.tools} role="group" aria-label={t("画布工具")}>
           {pouchTools.map(([key, name, Icon]) => (
             <Button
               variant="secondary"
@@ -115,43 +134,58 @@ export const appComposition = composeToolcraftApp(appSchema, {
           ))}
         </div>
       ),
-      [gallery]: ({ value, setValue }) => (
-        <div className={styles.gallery}>
-          <div ref={registerGrid} className={styles.grid} role="group" aria-label={t("纹理预设")}>
-            {galleryOrder.map(([id, label]) => (
-              <Button
-                key={id}
-                type="button"
-                variant="ghost"
-                data-material={id}
-                className={styles.tile}
-                onClick={() => {
-                  setValue(id);
-                  track("film_preset", id);
-                }}
-                aria-pressed={id === value}
-                aria-label={t(label)}
-              >
-                <canvas width={224} height={168} data-preset={id} />
-                <span>{t(label)}</span>
-              </Button>
-            ))}
-          </div>
-          <Guide />
+      [gallery]: ({ value, setValue, state, dispatch }) => (
+        <div ref={registerGrid} className={styles.grid} role="group" aria-label={t("纹理预设")}>
+          {galleryOrder.map(([id, label]) => (
+            <Button
+              key={id}
+              type="button"
+              variant="ghost"
+              data-material={id}
+              className={styles.tile}
+              onClick={() => {
+                setValue(id);
+                track("film_preset", id);
+              }}
+              aria-pressed={id === value}
+              aria-label={t(label)}
+            >
+              <canvas width={224} height={168} data-preset={id} />
+              <span>{t(label)}</span>
+            </Button>
+          ))}
+          <Button
+            type="button"
+            variant="ghost"
+            className={styles.tile}
+            aria-label={t("随机纹理")}
+            onClick={() => {
+              track("film_randomize");
+              const seed = Number(state.values["film.seed"]);
+              const next = 1 + ((seed + Math.floor(Math.random() * 9998)) % 9999);
+              dispatch({
+                type: "controls.setValue",
+                label: t("随机纹理"),
+                target: "film.seed",
+                value: next,
+              });
+            }}
+          >
+            <span className={styles.random}>
+              <Shuffle size={17} />
+            </span>
+            <span>{t("随机")}</span>
+          </Button>
         </div>
       ),
       [strokeList]: ({ value, setValue }) => {
-        const strokes = readPulls(value);
-        const disabled = strokes.length === 0;
+        if (!readPulls(value).length) return null;
         return (
           <Actions
-            name={`${t("塑形笔画")} · ${strokes.length} / ${MAX_PULLS}`}
-            actions={[
-              { value: "pop", label: t("移除上一笔"), icon: "rotate-ccw" },
-              { value: "clear", label: t("清除局部修改"), icon: "eraser" },
-            ]}
-            actionStates={{ pop: { disabled }, clear: { disabled } }}
-            onAction={(action) => setValue(action === "pop" ? strokes.slice(0, -1) : [])}
+            name={t("塑形笔画")}
+            showLabel={false}
+            actions={[{ value: "clear", label: t("清除局部修改"), icon: "eraser" }]}
+            onAction={() => setValue([])}
           />
         );
       },
@@ -166,6 +200,7 @@ export const appComposition = composeToolcraftApp(appSchema, {
         // mode and history untouched. Keep art for contact normals only.
         const values = {
           ...state.values,
+          "preview.mode": state.values["preview.mode"] === "texture" ? "texture" : "wrapped",
           "export.image.format": "png",
           "export.includeBackground": false,
         };
@@ -196,12 +231,6 @@ export const appComposition = composeToolcraftApp(appSchema, {
           mode: "finite",
           size: { width: side ? height : width, height: side ? width : height, unit: "px" },
         });
-      }
-      if (action.value === "shuffle-film") {
-        track("film_randomize");
-        const seed = Number(state.values["film.seed"]);
-        const next = 1 + ((seed + Math.floor(Math.random() * 9998)) % 9999);
-        dispatch({ type: "controls.setValue", label: t("随机纹理"), target: "film.seed", value: next });
       }
     },
   },

@@ -1,22 +1,19 @@
-import { UpdateNotice } from "./UpdateNotice";
-import { Metrics } from "./Metrics";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowDownToLine, Check, Eye, Globe2, Hand, MousePointer2, ScanLine } from "lucide-react";
+import { ArrowDownToLine, Check, Eye, Globe2 } from "lucide-react";
 import { Button, Popover, PopoverContent, PopoverTrigger } from "@/toolcraft/ui";
 import { lang, languages, rememberLanguage, t } from "./i18n";
 import { pouchDemo } from "./app-identity";
+import { UpdateNotice } from "./UpdateNotice";
 import site from "./site.json";
 import css from "./Quick.module.css";
 
 type InstallEvent = Event & { prompt(): Promise<void> };
 export function Quick({
   canCompare,
-  split,
   onCompare,
 }: {
   canCompare: boolean;
-  split: boolean;
   onCompare: (value: boolean) => void;
 }) {
   const [install, setInstall] = useState<InstallEvent>();
@@ -37,12 +34,14 @@ export function Quick({
     document.querySelector('[data-slot="toolcraft-runtime-app"]') ?? document.getElementById("root")!;
   return createPortal(
     <div data-quick="" className={css.quick}>
-      <UpdateNotice />
       <h1 className={css.accessible}>{site[lang].heading}</h1>
       <Popover>
-        <PopoverTrigger aria-label={t("语言")} render={<Button variant="secondary" />}>
-          <Globe2 size={15} />
-          {lang.toUpperCase()}
+        <PopoverTrigger
+          aria-label={t("语言")}
+          title={t("语言")}
+          render={<Button variant="ghost" size="icon" />}
+        >
+          <Globe2 size={16} />
         </PopoverTrigger>
         <PopoverContent align="start" className={css.languages}>
           {Object.entries(languages).map(([code, name]) => (
@@ -52,76 +51,20 @@ export function Quick({
               href={"/" + code + "/" + (pouchDemo ? "?demo=pouch" : "")}
               hrefLang={code}
               onClick={() => rememberLanguage(code)}
-              aria-current={lang === code ? "true" : undefined}
+              aria-current={lang === code ? "page" : undefined}
             >
               {name}
               {code === lang && <Check size={15} />}
             </a>
           ))}
-          <UpdateNotice settings />
-          <Metrics />
-          {install && (
-            <Button
-              onClick={() => {
-                void install.prompt();
-                setInstall(undefined);
-              }}
-            >
-              <ArrowDownToLine size={15} />
-              {t("安装应用")}
-            </Button>
-          )}
         </PopoverContent>
       </Popover>
-      <Popover>
-        <PopoverTrigger aria-label={t("操作指南")} render={<Button variant="secondary" />}>
-          <Hand size={15} className={css.touch} />
-          <MousePointer2 size={15} className={css.mouse} />
-          <span className={css.hint}>{t(split ? "拖动分界线" : "拖动塑形")}</span>
-          <span className={css.short}>{t("操作指南")}</span>
-        </PopoverTrigger>
-        <PopoverContent align="start" className={css.guide}>
-          <b>{t("操作指南")}</b>
-          <span>
-            <Hand size={15} />
-            {t("双指缩放与移动")}
-          </span>
-          {[
-            ["Space", "平移"],
-            ["Shift", "抚平"],
-            ["Alt / ⌥", "打光"],
-            ["B", "按住对比"],
-            ["Esc", "取消笔画"],
-          ].map(([key, name]) => (
-            <span key={key}>
-              <kbd>{key}</kbd>
-              {t(name)}
-            </span>
-          ))}
-        </PopoverContent>
-      </Popover>
-      <div className={css.keys} hidden={split}>
-        <span>
-          <kbd>Shift</kbd>
-          {t("抚平")}
-        </span>
-        <span>
-          <kbd>Alt</kbd>
-          {t("打光")}
-        </span>
-        <span>
-          <kbd>Space</kbd>
-          {t("平移")}
-        </span>
-      </div>
-      <span className={css.pinch}>
-        <ScanLine size={15} />
-        {t("双指缩放与移动")}
-      </span>
       {canCompare && (
         <Button
-          variant="secondary"
+          variant="ghost"
+          size="icon"
           className={css.compare}
+          title={t("按住看原图") + " (B)"}
           aria-label={t("按住看原图")}
           aria-keyshortcuts="B"
           onContextMenu={(e) => e.preventDefault()}
@@ -145,10 +88,23 @@ export function Quick({
           }}
         >
           <Eye size={16} />
-          {t("按住看原图")}
-          <kbd>B</kbd>
         </Button>
       )}
+      {install && (
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t("安装应用")}
+          title={t("安装应用")}
+          onClick={() => {
+            void install.prompt();
+            setInstall(undefined);
+          }}
+        >
+          <ArrowDownToLine size={16} />
+        </Button>
+      )}
+      <UpdateNotice />
     </div>,
     host,
   );

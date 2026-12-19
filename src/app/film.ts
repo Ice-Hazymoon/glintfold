@@ -73,6 +73,13 @@ export const defaults = {
 } as const;
 
 export const MAX_PULLS = 64;
+
+export function splitPercent(value: unknown) {
+  return typeof value === "number" && Number.isFinite(value)
+    ? Math.min(99, Math.max(1, Math.round(value)))
+    : 50;
+}
+
 export type Point = [number, number];
 export const MAX_POINTS = 32;
 export const brushModes = ["pull", "twist", "smooth", "crease", "press", "lift"] as const;

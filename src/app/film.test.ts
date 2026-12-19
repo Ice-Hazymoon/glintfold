@@ -11,6 +11,7 @@ import {
   presets,
   readPulls,
   sceneRect,
+  splitPercent,
   type Pull,
 } from "./film";
 
@@ -30,6 +31,19 @@ describe("Procedural material", () => {
       expect(signs(sheets.map((p) => p.primary[2]))).toEqual(new Set([-1, 1]));
       expect(signs(sheets.map((p) => p.primary[2] * p.secondary[2]))).toEqual(new Set([-1, 1]));
     });
+  });
+
+  it("keeps the canvas divider bounded and undoable without a panel slider", () => {
+    expect([undefined, NaN, 0, 72.8, 101].map(splitPercent)).toEqual([50, 50, 1, 73, 99]);
+    const edited = toolcraftReducer(createToolcraftState(appSchema), {
+      type: "controls.setValue",
+      target: "preview.split",
+      value: 73,
+      label: "Move divider",
+    });
+    expect(edited.values["preview.split"]).toBe(73);
+    expect(toolcraftReducer(edited, { type: "history.undo" }).values["preview.split"]).toBe(50);
+    expect(toolcraftReducer(edited, { type: "controls.reset" }).values["preview.split"]).toBe(50);
   });
 
   it("starts in magazine comparison and skips sample loading in texture mode", () => {

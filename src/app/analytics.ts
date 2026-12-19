@@ -22,7 +22,6 @@ type Action =
 type TagWindow = Window & {
   dataLayer?: IArguments[];
 };
-const listeners = new Set<() => void>();
 function preference(): Choice {
   if (!production) return "no";
   try {
@@ -35,15 +34,6 @@ function preference(): Choice {
 }
 let choice = preference();
 let started = false;
-export const available = production;
-export const consent = () => choice;
-export function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
-
 // The Google tag consumes Arguments objects. Never pass editor state, file
 // names, media URLs, brush coordinates, user text, query strings or hashes.
 function gtag(..._args: unknown[]) {
@@ -84,15 +74,6 @@ function activate() {
   script.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
   document.head.append(script);
 }
-export function decide(next: "yes" | "no") {
-  if (!production || next === choice) return;
-  try {
-    document.cookie = "__Host-gf_metrics=" + next + "; Max-Age=15552000; Path=/; Secure; SameSite=Lax";
-  } catch {
-    /* Browsers without cookies can still use the editor. */
-  }
-  apply(next);
-}
 function apply(next: Choice) {
   if (choice === next) return;
   choice = next;
@@ -110,7 +91,6 @@ function apply(next: Choice) {
       /* storage unavailable */
     }
   }
-  listeners.forEach((listener) => listener());
 }
 const used = new Set<string>();
 export function track(...[event, variant]: Action) {
